@@ -1,61 +1,41 @@
 {% extends "base.html" %}
-
 {% block title %}{{ playlist.display_name }} - {{ app_name }}{% endblock %}
-
 {% block content %}
-<div class="mb-6">
-    <a href="/" class="inline-flex items-center gap-2 text-red-600 hover:text-red-700 transition mb-4 text-sm font-medium">
-        <i class="fas fa-arrow-left"></i> Retour à l'accueil
-    </a>
-    <div class="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-            <h1 class="text-3xl font-bold">{{ playlist.display_name }}</h1>
-            <p class="text-gray-500 dark:text-gray-400 mt-1">
-                {{ channels|length }} chaînes · Type: 
-                <span class="capitalize">{{ playlist.playlist_type }}</span>
-                {% if playlist.country and playlist.country != 'INT' %}
-                · {{ playlist.country }}
-                {% endif %}
-            </p>
-        </div>
-        {% if playlist.last_sync %}
-        <span class="text-sm text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1.5 rounded-full">
-            <i class="fas fa-sync-alt mr-1"></i>MAJ : {{ playlist.last_sync.strftime('%d/%m/%Y %H:%M') }}
-        </span>
-        {% endif %}
+<div style="max-width:1200px;margin:0 auto;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+        <a href="/" style="color:#dc2626;text-decoration:none;font-size:20px;font-weight:800;">←</a>
+        {% if playlist.country %}<img src="https://flagcdn.com/w40/{{ playlist.country|lower }}.png" style="width:36px;height:24px;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'">{% endif %}
+        <h1 style="font-size:1.4rem;font-weight:900;margin:0;">{{ playlist.display_name }}</h1>
+        <span style="font-size:13px;color:#9ca3af;font-weight:400;">{{ channels|length }} chaînes</span>
     </div>
-</div>
 
-<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-    {% for channel in channels %}
-    <a href="/watch/iptv/{{ channel.id }}" class="stream-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:shadow-xl border border-gray-100 dark:border-gray-700">
-        <div class="relative h-20 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-            {% if channel.logo %}
-            <img src="{{ channel.logo }}" alt="{{ channel.name }}" class="h-full w-full object-contain p-2" loading="lazy">
-            {% else %}
-            <i class="fas fa-tv text-3xl text-gray-400"></i>
-            {% endif %}
-            <span class="absolute top-1 left-1 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded live-badge">LIVE</span>
-            {% if channel.stream_type == 'youtube' %}
-            <span class="absolute top-1 right-1 bg-red-700 text-white text-xs px-1.5 py-0.5 rounded">▶️</span>
-            {% endif %}
-        </div>
-        <div class="p-2.5">
-            <h3 class="font-semibold text-xs truncate">{{ channel.name }}</h3>
-            <div class="flex items-center justify-between mt-1">
-                <span class="text-xs text-gray-400">{{ channel.country }}</span>
-                <button onclick="addToFavorites('{{ channel.id }}', 'iptv', event)" class="text-yellow-400 hover:text-yellow-500 transition">
-                    <i class="far fa-star text-xs"></i>
-                </button>
+    {% if channels %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+        {% for ch in channels %}
+        <a href="/watch/iptv/{{ ch.id }}" class="stream-card" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+            <style>html.dark a.stream-card{background:#1f2937;border-color:#374151;}</style>
+            <div style="height:90px;background:#f3f4f6;position:relative;display:flex;align-items:center;justify-content:center;">
+                {% if ch.logo %}<img src="{{ ch.logo }}" style="max-width:100%;max-height:74px;object-fit:contain;padding:8px;" loading="lazy" onerror="this.style.display='none'">
+                {% else %}<i class="fas fa-tv" style="font-size:1.8rem;color:#d1d5db;"></i>{% endif %}
+                <div style="position:absolute;top:4px;left:4px;background:#dc2626;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:99px;" class="live-badge">LIVE</div>
             </div>
-        </div>
-    </a>
-    {% else %}
-    <div class="col-span-full text-center py-16 text-gray-400">
-        <i class="fas fa-tv text-5xl mb-4 block opacity-20"></i>
-        <p>Aucune chaîne dans cette playlist.</p>
-        <a href="/admin/dashboard" class="text-red-500 hover:underline mt-2 inline-block">Lancer une synchronisation</a>
+            <div style="padding:8px 10px;">
+                <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px;">{{ ch.name }}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
+                    <span style="font-size:11px;color:#9ca3af;">{{ ch.category or '—' }}</span>
+                    <button onclick="addToFavorites('{{ ch.id }}','iptv',event)" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px;">⭐</button>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
     </div>
-    {% endfor %}
+    {% else %}
+    <div style="text-align:center;padding:48px;color:#9ca3af;">
+        <i class="fas fa-tv" style="font-size:3rem;margin-bottom:16px;opacity:.4;"></i>
+        <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 8px;">Aucune chaîne disponible</h2>
+        <p style="font-size:14px;margin:0 0 20px;">Cette playlist n'a pas encore été synchronisée.</p>
+        <a href="/" style="background:#dc2626;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700;">← Accueil</a>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

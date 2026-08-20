@@ -1,321 +1,807 @@
 {% extends "base.html" %}
-
 {% block title %}{{ stream.title }} - {{ app_name }}{% endblock %}
-
 {% block content %}
-<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-    <div class="lg:col-span-3 space-y-4">
+<div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;" id="we-layout">
+<style>
+@media(max-width:900px){[id="we-layout"]{grid-template-columns:1fr!important;}}
+</style>
 
+<!-- ── COLONNE GAUCHE : LECTEUR ── -->
+<div>
+    <!-- Breadcrumb -->
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#9ca3af;margin-bottom:12px;">
+        <a href="/" style="color:inherit;text-decoration:none;">🏠 Accueil</a>
+        <span>›</span>
+        <span>{{ stream.category }}</span>
+        <span>›</span>
+        <span style="color:#374151;font-weight:600;">{{ stream.title }}</span>
+    </div>
+
+    <!-- Player -->
+    <div style="background:#000;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/9;margin-bottom:16px;">
+
+        <!-- Lecteur HLS/MP4 -->
+        {% if stream.stream_type in ['hls','mp4','dash'] %}
+        <video id="we-video" controls autoplay playsinline
+            style="width:100%;height:100%;background:#000;"
+            {% if stream.url %}src="{{ stream.url }}"{% endif %}>
+            <p style="color:#fff;padding:20px;font-size:13px;">Votre navigateur ne supporte pas la lecture vidéo.</p>
+        </video>
+        {% endif %}
+
+        <!-- Lecteur Audio -->
         {% if stream.stream_type == 'audio' %}
-        <!-- ═══ LECTEUR AUDIO DÉDIÉ ═══ -->
-        <div class="rounded-2xl overflow-hidden shadow-2xl" style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);">
-            <!-- Artwork + visualiseur -->
-            <div class="relative flex flex-col items-center justify-center px-8 pt-10 pb-6">
-                <!-- Artwork animé -->
-                <div id="audio-artwork" class="relative w-40 h-40 rounded-full shadow-2xl mb-6 flex items-center justify-center overflow-hidden" style="background:linear-gradient(135deg,#e63946,#f4a261);transition:transform 0.3s;">
-                    {% if stream.logo %}
-                    <img src="{{ stream.logo }}" class="w-full h-full object-contain p-4" onerror="this.style.display='none'">
-                    {% else %}
-                    <span style="font-size:4rem;">📻</span>
-                    {% endif %}
-                    <!-- Pulse rings -->
-                    <div id="pulse-ring" class="hidden absolute inset-0 rounded-full border-4 border-white/30" style="animation:audioPulse 1.5s ease-in-out infinite;"></div>
-                </div>
-                <!-- Titre + infos -->
-                <h1 class="text-white text-2xl font-bold text-center mb-1">{{ stream.title }}</h1>
-                <p class="text-white/60 text-sm text-center mb-1">{{ stream.country }}{% if stream.language %} · {{ stream.language|upper }}{% endif %}{% if stream.quality %} · {{ stream.quality }}{% endif %}</p>
-                <span class="bg-red-600 text-white text-xs px-3 py-1 rounded-full font-bold live-badge flex items-center gap-1 mb-4">
-                    <span style="width:6px;height:6px;border-radius:50%;background:#fff;animation:audioPulse 1s infinite;display:inline-block;"></span> EN DIRECT
-                </span>
-                <!-- Visualiseur de spectre canvas -->
-                <canvas id="audio-visualizer" width="500" height="60" style="width:100%;max-width:500px;opacity:0.7;border-radius:8px;"></canvas>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:linear-gradient(135deg,#1e3a5f,#1e293b);padding:24px;">
+            {% if stream.logo %}
+            <img src="{{ stream.logo }}" style="width:110px;height:110px;border-radius:16px;object-fit:contain;margin-bottom:20px;box-shadow:0 8px 32px rgba(0,0,0,.5);" onerror="this.style.display='none'">
+            {% else %}
+            <div style="width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#f97316);display:flex;align-items:center;justify-content:center;margin-bottom:20px;animation:audioPulse 2s infinite;">
+                <i class="fas fa-radio" style="font-size:2.5rem;color:#fff;"></i>
             </div>
-            <!-- Lecteur audio natif stylisé -->
-            <div class="px-8 pb-8">
-                <audio id="audio-player" controls autoplay preload="auto" class="w-full" style="border-radius:12px;background:#0f3460;height:44px;">
-                    <source src="{{ stream.url|e }}" type="audio/mpeg">
-                    <source src="{{ stream.url|e }}" type="audio/aac">
-                    <source src="{{ stream.url|e }}" type="audio/ogg">
-                </audio>
-                <!-- Slider volume -->
-                <div class="mt-4 flex items-center gap-3">
-                    <span class="text-white/60 text-lg">🔇</span>
-                    <input type="range" id="vol-slider" min="0" max="1" step="0.01" value="1"
-                           class="vol-slider flex-1" oninput="var a=document.getElementById('audio-player');if(a)a.volume=parseFloat(this.value);">
-                    <span class="text-white/60 text-lg">🔊</span>
-                </div>
-                <div class="flex justify-center gap-3 mt-3 flex-wrap">
-                    <button onclick="toggleMute()" id="btn-mute" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl text-sm transition">🔊 Son</button>
-                    <button onclick="addToFavorites('{{ stream.id }}', 'external', event)" class="bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-400 px-4 py-2 rounded-xl text-sm transition">⭐ Favori</button>
-                    <button onclick="openMiniPlayer()" class="bg-blue-500/20 hover:bg-blue-500/40 text-blue-400 px-4 py-2 rounded-xl text-sm transition">📌 Mini</button>
-                </div>
-            </div>
-        </div>
-
-        {% else %}
-        <!-- ═══ LECTEUR VIDÉO ═══ -->
-        <div class="bg-black rounded-2xl overflow-hidden shadow-2xl">
-            <div class="video-container" id="player-container">
-                <video id="video-player" class="video-js vjs-default-skin vjs-big-play-centered" controls autoplay playsinline preload="auto"></video>
-                <!-- Contrôle volume flottant -->
-                <div class="vol-overlay" id="vol-overlay-ext">
-                    <button onclick="var v=document.querySelector('#player-container video');if(v){v.muted=!v.muted;this.textContent=v.muted?'🔇':'🔊';}" title="Muet">🔊</button>
-                    <input type="range" min="0" max="1" step="0.02" value="1"
-                           oninput="var v=document.querySelector('#player-container video');if(v)v.volume=parseFloat(this.value);"
-                           title="Volume">
-                </div>
-            </div>
+            {% endif %}
+            <div style="color:#fff;font-size:1.1rem;font-weight:800;margin-bottom:4px;text-align:center;">{{ stream.title }}</div>
+            <div style="color:#94a3b8;font-size:13px;margin-bottom:20px;">📻 Radio en direct</div>
+            <audio id="we-audio" controls autoplay style="width:100%;max-width:360px;">
+                <source src="{{ stream.url }}" type="audio/mpeg">
+                <source src="{{ stream.url }}">
+            </audio>
         </div>
         {% endif %}
 
-        <!-- Informations -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow border border-gray-100 dark:border-gray-700">
-            <div class="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                    <h1 class="text-2xl font-bold mb-1">{{ stream.title }}</h1>
-                    {% if stream.subcategory %}<span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs px-3 py-1 rounded-full mb-2">{{ stream.subcategory }}</span>{% endif %}
-                    <div class="flex flex-wrap gap-2 text-sm text-gray-500 mt-2">
-                        <span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full"><i class="fas fa-tag mr-1"></i>{{ stream.category }}</span>
-                        <span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full"><i class="fas fa-globe mr-1"></i>{{ stream.country }}</span>
-                        {% if stream.language %}<span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full"><i class="fas fa-language mr-1"></i>{{ stream.language|upper }}</span>{% endif %}
-                        <span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
-                            {% if stream.stream_type == 'youtube' %}▶️ YouTube
-                            {% elif stream.stream_type == 'audio' %}📻 Radio
-                            {% elif stream.stream_type == 'dash' %}📡 DASH
-                            {% elif stream.stream_type == 'mp4' %}🎬 MP4
-                            {% else %}📺 HLS{% endif %}
-                        </span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="bg-red-600 text-white px-4 py-1.5 rounded-full text-sm font-semibold flex items-center gap-1 live-badge"><i class="fas fa-circle text-xs"></i> EN DIRECT</span>
-                    <button onclick="addToFavorites('{{ stream.id }}', 'external', event)" class="text-yellow-400 hover:text-yellow-500 transition text-xl"><i class="far fa-star"></i></button>
-                </div>
+        <!-- Lecteur YouTube embed -->
+        {% if stream.stream_type == 'youtube' %}
+        <div id="we-yt-wrap" style="width:100%;height:100%;position:absolute;inset:0;">
+            <div id="we-yt-loading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;gap:12px;">
+                <i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#dc2626;"></i>
+                <p style="font-size:13px;margin:0;">Chargement YouTube...</p>
             </div>
+            <iframe id="we-yt-frame" src="" frameborder="0" style="position:absolute;inset:0;width:100%;height:100%;display:none;"
+                allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        {% endif %}
+
+        <!-- Badge LIVE -->
+        <div style="position:absolute;top:12px;left:12px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;" class="live-badge">
+            {% if stream.stream_type == 'audio' %}📻{% elif stream.stream_type == 'youtube' %}▶{% else %}📺{% endif %} LIVE
+        </div>
+
+        <!-- Contrôles overlay -->
+        <div style="position:absolute;top:12px;right:12px;display:flex;gap:8px;">
+            <button onclick="weToggleFav()" id="we-fav-btn" title="Ajouter aux favoris"
+                style="width:34px;height:34px;background:rgba(0,0,0,.6);border:none;border-radius:50%;color:#f59e0b;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;">⭐</button>
+            <button onclick="openEPGSidebar()" title="Guide des programmes"
+                style="width:34px;height:34px;background:rgba(0,0,0,.6);border:none;border-radius:50%;color:#fff;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;">☰</button>
+            <button onclick="weFullscreen()" title="Plein écran"
+                style="width:34px;height:34px;background:rgba(0,0,0,.6);border:none;border-radius:50%;color:#fff;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;">⛶</button>
         </div>
     </div>
 
-    <!-- Recommandations -->
-    <div class="lg:col-span-1">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow border border-gray-100 dark:border-gray-700 sticky top-20">
-            <h3 class="font-bold mb-4 text-lg">{% if stream.stream_type == 'audio' %}📻 Autres radios{% else %}Recommandations{% endif %}</h3>
-            <div class="space-y-2 max-h-[70vh] overflow-y-auto custom-scrollbar">
-                {% for rec in recommendations %}
-                <a href="/watch/external/{{ rec.id }}" class="flex items-center space-x-3 p-2.5 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition">
-                    <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center {% if rec.stream_type == 'audio' %}bg-gradient-to-br from-orange-400 to-red-600{% else %}bg-gray-100 dark:bg-gray-600{% endif %}">
-                        {% if rec.logo %}<img src="{{ rec.logo }}" class="w-full h-full object-contain p-1" loading="lazy" onerror="this.style.display='none'">
-                        {% elif rec.stream_type == 'audio' %}<span class="text-xl">📻</span>
-                        {% else %}<i class="fas fa-tv text-gray-400"></i>{% endif %}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <h4 class="font-medium text-sm truncate">{{ rec.title }}</h4>
-                        <p class="text-xs text-gray-400">{{ rec.country }}{% if rec.quality %} · {{ rec.quality }}{% endif %}</p>
-                    </div>
-                </a>
-                {% else %}
-                <p class="text-sm text-gray-400 text-center py-4">Aucune recommandation</p>
-                {% endfor %}
+    <!-- Infos stream -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                {% if stream.logo %}
+                <img src="{{ stream.logo }}" style="width:36px;height:36px;border-radius:8px;object-fit:contain;background:#f3f4f6;padding:3px;" onerror="this.style.display='none'">
+                {% endif %}
+                <h1 style="font-size:1.3rem;font-weight:900;margin:0;">{{ stream.title }}</h1>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#6b7280;">
+                {% if stream.country %}<span>{% if stream.country %}<img src="https://flagcdn.com/w20/{{ stream.country|lower }}.png" style="width:16px;height:11px;object-fit:cover;border-radius:2px;vertical-align:middle;margin-right:4px;" onerror="this.style.display='none'">{% endif %}{{ stream.country }}</span>{% endif %}
+                <span>🏷️ {{ stream.category }}</span>
+                {% if stream.quality %}<span>📺 {{ stream.quality }}</span>{% endif %}
+                {% if stream.is_active %}<span style="background:#dcfce7;color:#16a34a;padding:2px 8px;border-radius:99px;font-weight:700;">✅ En ligne</span>
+                {% else %}<span style="background:#fee2e2;color:#dc2626;padding:2px 8px;border-radius:99px;font-weight:700;">❌ Hors ligne</span>{% endif %}
             </div>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+            <button onclick="weRecord()" id="we-rec-btn"
+                style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#fee2e2;color:#dc2626;border:none;cursor:pointer;font-size:13px;font-weight:700;transition:background .15s;">
+                <i class="fas fa-circle" style="font-size:10px;"></i> <span id="we-rec-label">Enregistrer</span>
+            </button>
+            <button onclick="weReport()"
+                style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#f3f4f6;border:none;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+                🚨 Signaler
+            </button>
+        </div>
     </div>
+
+    <!-- Erreur lecteur + bouton retry -->
+    <div id="we-err" style="display:none;background:#fee2e2;border:1px solid #fecaca;color:#dc2626;padding:14px 18px;border-radius:12px;font-size:13px;margin-bottom:14px;">
+        <strong>⚠️ Problème de lecture</strong><br>
+        <span id="we-err-msg">Le flux ne répond pas.</span><br>
+        <button onclick="weRetry()" style="margin-top:8px;background:#dc2626;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔄 Réessayer</button>
+        <a href="/" style="margin-left:8px;color:#6b7280;font-size:12px;">← Retour accueil</a>
+    </div>
+
+    <!-- Description -->
+    {% if stream.description %}
+    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:14px 18px;font-size:13px;line-height:1.6;color:#374151;margin-bottom:14px;">
+        {{ stream.description }}
+    </div>
+    {% endif %}
+
+    <!-- Tags -->
+    {% if stream.tags %}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+        {% for tag in stream.tags.split(',') if tag.strip() %}
+        <a href="/search?q={{ tag.strip() }}" style="background:#f3f4f6;color:#374151;padding:4px 12px;border-radius:99px;font-size:12px;text-decoration:none;transition:background .15s;"
+           onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">#{{ tag.strip() }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
 </div>
-{% endblock %}
 
-{% block scripts %}
-<style>
-@keyframes audioPulse { 0%,100%{transform:scale(1);opacity:.7} 50%{transform:scale(1.15);opacity:1} }
-@keyframes audioSpin  { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-</style>
+<!-- ── COLONNE DROITE : SIDEBAR ── -->
+<div style="display:flex;flex-direction:column;gap:16px;">
+    <!-- Guide des programmes -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+        <style>html.dark .we-card{background:#1f2937!important;border-color:#374151!important;}</style>
+        <div style="background:linear-gradient(to right,#dc2626,#f97316);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <strong style="color:#fff;font-size:13px;">📅 Programmes à venir</strong>
+            <a href="/events" style="color:rgba(255,255,255,.8);font-size:12px;text-decoration:none;">Tout voir →</a>
+        </div>
+        <div id="we-epg" style="padding:8px;max-height:280px;overflow-y:auto;" class="custom-scroll">
+            <p style="padding:12px;font-size:12px;color:#9ca3af;text-align:center;">Chargement...</p>
+        </div>
+    </div>
+
+    <!-- Chaînes similaires -->
+    {% if similar_streams %}
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;" class="we-card">
+        <div style="padding:12px 16px;border-bottom:1px solid #e5e7eb;"><strong style="font-size:13px;">📺 Chaînes similaires</strong></div>
+        <div style="padding:8px;display:flex;flex-direction:column;gap:4px;">
+            {% for s in similar_streams[:8] %}
+            <a href="/watch/external/{{ s.id }}"
+               style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;text-decoration:none;color:inherit;transition:background .15s;"
+               onmouseover="this.style.background='rgba(220,38,38,.05)'" onmouseout="this.style.background=''">
+                <div style="width:36px;height:36px;border-radius:8px;background:#f3f4f6;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                    {% if s.logo %}<img src="{{ s.logo }}" style="width:100%;height:100%;object-fit:contain;padding:3px;" onerror="this.style.display='none'">
+                    {% else %}<i class="fas fa-tv" style="color:#d1d5db;font-size:14px;"></i>{% endif %}
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ s.title }}</div>
+                    <div style="font-size:11px;color:#9ca3af;">{{ s.country or s.category }}</div>
+                </div>
+                <div style="width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;" class="live-badge"></div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+</div><!-- end grid -->
+
 <script>
-(function() {
-    var streamUrl  = '{{ stream.url|e }}';
-    var streamType = '{{ stream.stream_type }}';
-    var youtubeData = {{ youtube_data|tojson|safe if youtube_data else 'null' }};
-    var proxyUrl   = '/proxy/stream?url=' + encodeURIComponent(streamUrl);
-    var attempt    = 0;
-    var player;
+(function(){
+    // ═══════════════════════════════════════════════════════════
+    // LECTEUR UNIVERSEL LIVEWATCH — Chaîne de fallback 6 niveaux
+    // Niveau 1 : HLS.js via proxy interne
+    // Niveau 2 : HLS.js URL directe
+    // Niveau 3 : HLS natif (Safari) via proxy puis direct
+    // Niveau 4 : Video natif (MP4/WebM/Ogg) src direct
+    // Niveau 5 : iframe embed (chaînes avec page web)
+    // Niveau 6 : Message d'erreur avec conseils
+    // ═══════════════════════════════════════════════════════════
+    var streamType = {{ stream.stream_type | tojson }};
+    var streamUrl  = {{ (stream.url or "") | tojson }};
+    var streamId   = {{ stream.id | tojson }};
+    var _hls = null;
+    var _fallbackStep = 0;
+    var _recMR = null, _recChunks = [], _recActive = false;
+    var proxyUrl = streamUrl ? '/proxy/stream?url=' + encodeURIComponent(streamUrl) : '';
 
-    /* ── Utilitaires erreur ─── */
-    function showError() {
-        var c = document.getElementById('player-container');
-        if (!c) return;
-        c.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;color:#fff;background:#111;border-radius:1rem;padding:2rem;gap:1rem;">'
-            + '<div style="font-size:3rem;">📡</div><p style="font-weight:700;">Flux indisponible</p>'
-            + '<div style="display:flex;gap:.75rem;">'
-            + '<button onclick="location.reload()" style="background:#2563eb;color:#fff;border:0;padding:.5rem 1.25rem;border-radius:.75rem;cursor:pointer;">🔄 Réessayer</button>'
-            + '<a href="/" style="background:#dc2626;color:#fff;text-decoration:none;padding:.5rem 1.25rem;border-radius:.75rem;">← Chaînes</a>'
-            + '</div></div>';
+    // ─── Détection du type réel par extension ───
+    function _detectType(url) {
+        if (!url) return streamType;
+        var u = url.split('?')[0].toLowerCase();
+        if (u.endsWith('.m3u8') || u.includes('.m3u8')) return 'hls';
+        if (u.endsWith('.mpd') || u.includes('.mpd')) return 'dash';
+        if (u.endsWith('.mp4') || u.endsWith('.webm') || u.endsWith('.ogg') || u.endsWith('.ogv')) return 'mp4';
+        if (u.endsWith('.mp3') || u.endsWith('.aac') || u.endsWith('.ogg') || u.endsWith('.flac') || u.endsWith('.wav')) return 'audio';
+        if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube';
+        return streamType;
+    }
+    var effectiveType = _detectType(streamUrl) || streamType;
+
+    function weInit() {
+        if (effectiveType === 'youtube') { _initYT(); }
+        else if (effectiveType === 'audio') { _initAudio(); }
+        else if (effectiveType === 'mp4') { _initMP4Direct(); }
+        else { _initHLSDirect(); }  // Tenter direct en premier
+        _loadEPGSidebar();
     }
 
-    /* ── Lecteur AUDIO ─── */
-    if (streamType === 'audio') {
-        function initAudio() {
-            var audio = document.getElementById('audio-player');
-            var artwork = document.getElementById('audio-artwork');
-            var pulse   = document.getElementById('pulse-ring');
-            var canvas  = document.getElementById('audio-visualizer');
-            if (!audio) return;
-
-            // Essayer les formats dans l'ordre
-            var mimeTypes = ['audio/mpeg','audio/aac','audio/ogg','audio/flac','audio/mp4','audio/wav','application/x-mpegURL'];
-            var srcTried = false;
-
-            audio.addEventListener('play', function() {
-                if (artwork) artwork.style.animation = 'audioSpin 4s linear infinite';
-                if (pulse)   pulse.classList.remove('hidden');
-                startVisualizer(audio, canvas);
+    // ─── NIVEAU 1 : HLS.js URL directe (pas de proxy — moins de latence) ───
+    function _initHLSDirect() {
+        var v = document.getElementById('we-video');
+        if (!v || !streamUrl) { _initHLSProxy(); return; }
+        _log('Niveau 1 : HLS.js direct');
+        if (window.Hls && Hls.isSupported()) {
+            if (_hls) { _hls.destroy(); _hls = null; }
+            _hls = new Hls({
+                enableWorker: true,
+                lowLatencyMode: true,
+                backBufferLength: 30,
+                maxBufferLength: 90,
+                manifestLoadingTimeOut: 10000,
+                manifestLoadingMaxRetry: 1,
+                levelLoadingTimeOut: 10000,
+                fragLoadingTimeOut: 20000,
+                xhrSetup: function(xhr) { xhr.withCredentials = false; }
             });
-            audio.addEventListener('pause', function() {
-                if (artwork) artwork.style.animation = '';
-                if (pulse)   pulse.classList.add('hidden');
+            _hls.loadSource(streamUrl);
+            _hls.attachMedia(v);
+            _hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                _log('Niveau 1 OK — HLS direct');
+                v.play().catch(function(){});
             });
-            audio.addEventListener('error', function() {
-                if (!srcTried) {
-                    srcTried = true;
-                    // Essayer proxy audio dédié
-                    audio.src = '/proxy/audio?url=' + encodeURIComponent(streamUrl);
-                    audio.load();
-                    audio.play().catch(function(){
-                        // Dernier recours: proxy HLS générique
-                        audio.src = proxyUrl;
-                        audio.load();
-                        audio.play().catch(function(){});
-                    });
+            _hls.on(Hls.Events.ERROR, function(event, data) {
+                if (data.fatal) {
+                    _log('Niveau 1 échoué (' + data.type + '), passage proxy');
+                    _initHLSProxy();
                 }
             });
+        } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+            // Safari natif — direct
+            v.src = streamUrl; v.load();
+            v.play().catch(function(){ _initHLSProxy(); });
+            v.addEventListener('error', function onE(){
+                v.removeEventListener('error', onE);
+                _initHLSProxy();
+            }, { once: true });
+        } else { _initMP4Direct(); }
+    }
 
-            // Web Audio visualiseur
-            function startVisualizer(audioEl, cv) {
-                if (!cv || !window.AudioContext) return;
-                try {
-                    var ctx   = new (window.AudioContext || window.webkitAudioContext)();
-                    var src   = ctx.createMediaElementSource(audioEl);
-                    var anal  = ctx.createAnalyser();
-                    anal.fftSize = 128;
-                    src.connect(anal); anal.connect(ctx.destination);
-                    var buf   = new Uint8Array(anal.frequencyBinCount);
-                    var cCtx  = cv.getContext('2d');
-                    var W = cv.width, H = cv.height;
-                    (function draw() {
-                        requestAnimationFrame(draw);
-                        anal.getByteFrequencyData(buf);
-                        cCtx.clearRect(0,0,W,H);
-                        var bw = W / buf.length;
-                        for (var i=0; i<buf.length; i++) {
-                            var h = (buf[i]/255) * H;
-                            var r = 230 + Math.floor((buf[i]/255)*25);
-                            var g = Math.floor(57 + (buf[i]/255)*100);
-                            var b = 70 + Math.floor((buf[i]/255)*50);
-                            cCtx.fillStyle = 'rgb('+r+','+g+','+b+')';
-                            cCtx.fillRect(i*bw, H-h, bw-1, h);
-                        }
-                    })();
-                } catch(e) {}
-            }
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initAudio);
-        } else { initAudio(); }
-
-        /* ── Contrôles volume ─── */
-        window.changeVolume = function(delta) {
-            var a = document.getElementById('audio-player');
-            if (a) a.volume = Math.max(0, Math.min(1, (a.volume||1) + delta));
-        };
-        window.toggleMute = function() {
-            var a = document.getElementById('audio-player');
-            var b = document.getElementById('btn-mute');
-            if (!a) return;
-            a.muted = !a.muted;
-            if (b) b.textContent = a.muted ? '🔇 Muet' : '🔊 Son';
-        };
-        window.openMiniPlayer = function() {
-            if (window.livewatchMiniPlayer) {
-                window.livewatchMiniPlayer('{{ stream.url|e }}', '{{ stream.title|e }}', '{{ stream.logo|e }}');
-            }
-        };
-
-    } else {
-        /* ── Lecteur VIDÉO ─── */
-        function tryHlsJs(url) {
-            var c = document.getElementById('player-container');
-            var video = document.createElement('video');
-            video.controls = true; video.autoplay = true;
-            video.style.cssText = 'width:100%;height:100%;position:absolute;top:0;left:0;background:#000;';
-            if (c) { c.innerHTML = ''; c.appendChild(video); }
-            if (window.Hls && Hls.isSupported()) {
-                // Adapter la qualité selon la connexion réseau
-                var netClass = window._lwNetClass || 'fast';
-                var hlsConfig = { enableWorker: true, lowLatencyMode: true };
-                if (netClass === 'slow') {
-                    // 2G/3G lent : forcer la qualité la plus basse
-                    hlsConfig.startLevel      = 0;
-                    hlsConfig.capLevelToPlayerSize = true;
-                    hlsConfig.maxBufferLength = 10;
-                    hlsConfig.maxMaxBufferLength = 20;
-                    hlsConfig.abrBandWidthFactor  = 0.5;
-                    hlsConfig.abrBandWidthUpFactor = 0.3;
-                } else if (netClass === 'medium') {
-                    // 4G moyen : qualité auto mais limitée
-                    hlsConfig.startLevel      = -1;
-                    hlsConfig.capLevelToPlayerSize = true;
-                    hlsConfig.maxBufferLength = 20;
-                    hlsConfig.abrBandWidthFactor  = 0.7;
+    // ─── NIVEAU 2 : HLS.js via proxy (contourne CORS et géo-blocages) ───
+    function _initHLSProxy() {
+        var v = document.getElementById('we-video');
+        if (!v || !proxyUrl) { _initSafariProxy(); return; }
+        _log('Niveau 2 : HLS.js proxy');
+        if (_hls) { _hls.destroy(); _hls = null; }
+        if (window.Hls && Hls.isSupported()) {
+            _hls = new Hls({
+                enableWorker: true,
+                lowLatencyMode: false,
+                manifestLoadingTimeOut: 15000,
+                manifestLoadingMaxRetry: 2,
+                levelLoadingTimeOut: 15000,
+                fragLoadingTimeOut: 25000,
+            });
+            _hls.loadSource(proxyUrl);
+            _hls.attachMedia(v);
+            _hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                _log('Niveau 2 OK — HLS proxy');
+                v.play().catch(function(){});
+            });
+            _hls.on(Hls.Events.ERROR, function(event, data) {
+                if (data.fatal) {
+                    _log('Niveau 2 échoué, passage niveau 3');
+                    _initSafariProxy();
                 }
-                // fast : config par défaut (haute qualité)
-                var hls = new Hls(hlsConfig);
-                hls.loadSource(url); hls.attachMedia(video);
-                hls.on(Hls.Events.MANIFEST_PARSED, function(){ video.play().catch(function(){}); });
-                hls.on(Hls.Events.ERROR, function(ev,d){ if(d.fatal){ hls.destroy(); showError(); } });
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = url; video.play().catch(function(){ showError(); });
-            } else { showError(); }
-        }
+            });
+        } else { _initSafariProxy(); }
+    }
 
-        function initVideoJs() {
-            var netClass = window._lwNetClass || 'fast';
-            var vhsOpts = {
-                overrideNative: !videojs.browser.IS_SAFARI,
-                enableLowInitialPlaylist: netClass !== 'fast',
+    // ─── NIVEAU 3 : HLS natif Safari (proxy puis direct) ───
+    function _initSafariProxy() {
+        var v = document.getElementById('we-video');
+        if (!v) { _initMP4Direct(); return; }
+        _log('Niveau 3 : HLS natif Safari');
+        if (v.canPlayType('application/vnd.apple.mpegurl')) {
+            v.src = proxyUrl || streamUrl;
+            v.load();
+            v.play().catch(function(){
+                if (v.src !== streamUrl) { v.src = streamUrl; v.load(); v.play().catch(function(){ _initMP4Direct(); }); }
+                else { _initMP4Direct(); }
+            });
+            v.addEventListener('error', function onE() {
+                v.removeEventListener('error', onE);
+                if (v.src !== streamUrl) { v.src = streamUrl; v.load(); }
+                else { _initMP4Direct(); }
+            }, { once: true });
+        } else { _initMP4Direct(); }
+    }
+
+    // ─── NIVEAU 4 : Vidéo native (MP4/WebM) directe ───
+    function _initMP4Direct() {
+        var v = document.getElementById('we-video');
+        if (!v || !streamUrl) { _initIframe(); return; }
+        _log('Niveau 4 : src natif direct');
+        if (_hls) { _hls.destroy(); _hls = null; }
+        v.src = streamUrl; v.load();
+        v.play().catch(function(){});
+        v.addEventListener('playing', function(){ _log('Niveau 4 OK'); }, { once: true });
+        v.addEventListener('error', function() {
+            _log('Niveau 4 échoué, passage iframe');
+            _initIframe();
+        }, { once: true });
+    }
+
+    // ─── NIVEAU 5 : Iframe embed ───
+    function _initIframe() {
+        _log('Niveau 5 : iframe');
+        var container = document.getElementById('we-video');
+        if (!container || !streamUrl) { _showFinalErr(); return; }
+        var wrap = container.parentNode;
+        container.style.display = 'none';
+        var iframe = document.createElement('iframe');
+        iframe.src = streamUrl;
+        iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.allowFullscreen = true;
+        if (wrap) wrap.appendChild(iframe);
+        else { _showFinalErr(); return; }
+        iframe.addEventListener('error', function() { _showFinalErr(); });
+    }
+
+    function _showFinalErr() {
+        _showErr('Impossible de lire ce flux. Il est peut-être hors ligne, géo-bloqué, ou dans un format non supporté par votre navigateur.');
+    }
+
+    function _log(msg) { console.log('[LivewatchPlayer]', msg); }
+
+    // ─── YouTube ───
+    function _initYT() {
+        var loading = document.getElementById('we-yt-loading');
+        var frame = document.getElementById('we-yt-frame');
+        if (!frame) return;
+        fetch('/api/streams/youtube/url?id=' + encodeURIComponent(streamId), { credentials:'include' })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                if (loading) loading.style.display = 'none';
+                frame.style.display = 'block';
+                if (d.embed_url) {
+                    frame.src = d.embed_url + '?autoplay=1&rel=0&modestbranding=1';
+                } else if (d.watch_url) {
+                    var yid = _extractYID(d.watch_url);
+                    if (yid) frame.src = 'https://www.youtube.com/embed/' + yid + '?autoplay=1&rel=0';
+                    else _showErr('URL YouTube invalide.');
+                } else {
+                    // Dernier recours : tenter l'embed direct si on a l'URL YouTube dans streamUrl
+                    var yid2 = _extractYID(streamUrl);
+                    if (yid2) {
+                        frame.src = 'https://www.youtube.com/embed/' + yid2 + '?autoplay=1&rel=0';
+                    } else {
+                        _showErr(d.error || 'Flux YouTube indisponible ou privé.');
+                    }
+                }
+            })
+            .catch(function(){
+                // Fallback : embed direct depuis streamUrl
+                var yid = _extractYID(streamUrl);
+                if (loading) loading.style.display = 'none';
+                if (frame) frame.style.display = 'block';
+                if (yid) {
+                    frame.src = 'https://www.youtube.com/embed/' + yid + '?autoplay=1&rel=0';
+                } else {
+                    _showErr('Erreur réseau lors du chargement YouTube.');
+                }
+            });
+    }
+
+    function _extractYID(url) {
+        if (!url) return null;
+        var m = url.match(/(?:v=|youtu\.be\/|embed\/|\/v\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : null;
+    }
+
+    // ─── Audio ───
+    function _initAudio() {
+        var a = document.getElementById('we-audio');
+        if (!a) return;
+        // Essayer proxy d'abord pour l'audio aussi
+        if (proxyUrl) {
+            var src = a.querySelector('source');
+            if (src) { src.src = proxyUrl; }
+            else { a.src = proxyUrl; }
+            a.load();
+        }
+        a.addEventListener('error', function() {
+            // Fallback direct
+            if (a.src !== streamUrl && streamUrl) {
+                a.src = streamUrl; a.load(); a.play().catch(function(){});
+            } else {
+                _showErr('Flux audio inaccessible. Vérifiez votre connexion.');
+            }
+        });
+        a.play().catch(function(){});
+    }
+
+    function _showErr(msg) {
+        var el = document.getElementById('we-err');
+        var em = document.getElementById('we-err-msg');
+        if (el) el.style.display = 'block';
+        if (em) em.textContent = msg;
+    }
+
+    // ─── RETRY : repart depuis niveau 1 ───
+    window.weRetry = function() {
+        var el = document.getElementById('we-err');
+        if (el) el.style.display = 'none';
+        _fallbackStep = 0;
+        if (effectiveType === 'youtube') {
+            var frame = document.getElementById('we-yt-frame');
+            if (frame) { var s=frame.src; frame.src=''; setTimeout(function(){ frame.src=s; }, 300); }
+        } else if (effectiveType === 'audio') {
+            var a = document.getElementById('we-audio');
+            if (a) { a.load(); a.play().catch(function(){}); }
+        } else {
+            if (_hls) { _hls.destroy(); _hls = null; }
+            _initHLSDirect();
+        }
+    };
+
+    // ─────────────────────────────────────────────
+    // FULLSCREEN
+    // ─────────────────────────────────────────────
+    window.weFullscreen = function() {
+        var el = document.querySelector('#we-layout > div:first-child > div:first-of-type');
+        if (!el) el = document.getElementById('we-video') || document.getElementById('we-audio');
+        if (!el) return;
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    };
+
+    // ─────────────────────────────────────────────
+    // FAVORIS
+    // ─────────────────────────────────────────────
+    window.weToggleFav = function() {
+        addToFavorites(streamId, 'external', null);
+    };
+
+    // ─────────────────────────────────────────────
+    // SIGNALEMENT
+    // ─────────────────────────────────────────────
+    window.weReport = function() {
+        var reason = prompt('Raison du signalement :');
+        if (!reason || !reason.trim()) return;
+        var fd = new FormData();
+        fd.append('stream_id', streamId);
+        fd.append('stream_type', 'external');
+        fd.append('reason', reason);
+        fetch('/api/report', { method:'POST', body:fd, credentials:'include' })
+            .then(function(){ showNotification('Signalement envoyé ✅', 'success'); })
+            .catch(function(){ showNotification('Erreur réseau', 'error'); });
+    };
+
+    // ─────────────────────────────────────────────
+    // ENREGISTREMENT MediaRecorder
+    // ─────────────────────────────────────────────
+    window.weRecord = function() {
+        var btn = document.getElementById('we-rec-btn');
+        var lbl = document.getElementById('we-rec-label');
+        if (!_recActive) {
+            // Démarrer
+            var mediaEl = document.getElementById('we-video') || document.getElementById('we-audio');
+            if (!mediaEl || !mediaEl.srcObject && !mediaEl.src) {
+                showNotification('Aucun flux actif à enregistrer', 'error'); return;
+            }
+            var stream;
+            if (mediaEl.captureStream) stream = mediaEl.captureStream();
+            else if (mediaEl.mozCaptureStream) stream = mediaEl.mozCaptureStream();
+            else { showNotification('Enregistrement non supporté par ce navigateur', 'error'); return; }
+
+            if (!window.MediaRecorder) { showNotification('MediaRecorder non disponible', 'error'); return; }
+
+            _recChunks = [];
+            var opts = {};
+            if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) opts.mimeType = 'video/webm;codecs=vp9,opus';
+            else if (MediaRecorder.isTypeSupported('video/webm')) opts.mimeType = 'video/webm';
+
+            try {
+                _recMR = new MediaRecorder(stream, opts);
+            } catch(e) {
+                try { _recMR = new MediaRecorder(stream); } catch(e2) {
+                    showNotification('Erreur MediaRecorder: ' + e2.message, 'error'); return;
+                }
+            }
+
+            _recMR.ondataavailable = function(e){ if(e.data&&e.data.size>0) _recChunks.push(e.data); };
+            _recMR.onstop = function(){
+                var blob = new Blob(_recChunks, { type: opts.mimeType||'video/webm' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                var dt = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+                a.download = 'livewatch-' + dt + '.webm';
+                a.href = url;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showNotification('✅ Enregistrement téléchargé !', 'success');
+                // Notifier serveur
+                fetch('/api/recording/stop', { method:'POST', credentials:'include' }).catch(function(){});
             };
-            if (netClass === 'slow') {
-                vhsOpts.bandwidth     = 500000;    // limiter à 500 Kbps
-                vhsOpts.limitRenditionByPlayerDimensions = true;
-            } else if (netClass === 'medium') {
-                vhsOpts.bandwidth     = 2000000;   // limiter à 2 Mbps
-                vhsOpts.limitRenditionByPlayerDimensions = true;
-            }
-            player = videojs('video-player', {
-                controls:true, autoplay:true, preload:'auto', fluid:true,
-                techOrder:['html5'],
-                html5:{ vhs: vhsOpts,
-                        nativeVideoTracks:false, nativeAudioTracks:false, nativeTextTracks:false }
-            });
-            function loadSrc(url,type){ player.src({src:url,type:type}); player.load(); }
-            if (streamType === 'youtube' && youtubeData) {
-                if (youtubeData.embed_url || youtubeData.type === 'embed') {
-                    var iframe = document.createElement('iframe');
-                    iframe.src = youtubeData.embed_url || 'https://www.youtube.com/embed/' + youtubeData.video_id + '?autoplay=1';
-                    iframe.allow = 'autoplay; encrypted-media; fullscreen'; iframe.allowFullscreen = true;
-                    iframe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;';
-                    var c2 = document.getElementById('player-container'); if (c2) { c2.innerHTML=''; c2.appendChild(iframe); } return;
-                }
-                loadSrc(youtubeData.url || streamUrl, 'application/x-mpegURL');
-            } else if (streamType === 'dash') { loadSrc(streamUrl, 'application/dash+xml');
-            } else if (streamType === 'mp4')  { loadSrc(streamUrl, 'video/mp4');
-            } else { loadSrc(streamUrl, 'application/x-mpegURL'); }
-            player.on('error', function() {
-                player.off('error');
-                if (attempt === 0) {
-                    attempt = 1; loadSrc(proxyUrl, 'application/x-mpegURL');
-                    player.on('error', function() { player.off('error'); player.dispose(); tryHlsJs(proxyUrl); });
-                } else { player.dispose(); tryHlsJs(proxyUrl); }
-            });
+
+            _recMR.start(1000);
+            _recActive = true;
+            if (lbl) lbl.textContent = 'Arrêter';
+            if (btn) { btn.style.background='#dc2626'; btn.style.color='#fff'; }
+            showNotification('⏺ Enregistrement démarré', 'info');
+            fetch('/api/recording/start', { method:'POST', credentials:'include' }).catch(function(){});
+        } else {
+            // Arrêter
+            if (_recMR && _recMR.state !== 'inactive') _recMR.stop();
+            _recActive = false;
+            if (lbl) lbl.textContent = 'Enregistrer';
+            if (btn) { btn.style.background='#fee2e2'; btn.style.color='#dc2626'; }
         }
-        if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initVideoJs); }
-        else { initVideoJs(); }
+    };
+
+    // ─────────────────────────────────────────────
+    // EPG SIDEBAR LOAD
+    // ─────────────────────────────────────────────
+    function _loadEPGSidebar() {
+        var el = document.getElementById('we-epg');
+        if (!el) return;
+        fetch('/api/events/upcoming', { credentials:'include' })
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+                var all = [];
+                Object.keys(data).forEach(function(cat){
+                    if (Array.isArray(data[cat])) {
+                        data[cat].forEach(function(ev){ ev._cat=cat; all.push(ev); });
+                    }
+                });
+                if (!all.length) { el.innerHTML='<p style="padding:12px;font-size:12px;color:#9ca3af;text-align:center;">Aucun programme pour le moment.</p>'; return; }
+                all.sort(function(a,b){ return new Date(a.start_time)-new Date(b.start_time); });
+                el.innerHTML = all.slice(0,12).map(function(ev){
+                    var t = ev.start_time ? new Date(ev.start_time).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '';
+                    return '<div style="padding:8px 6px;border-radius:8px;border-bottom:1px solid #f3f4f6;">'
+                        +'<div style="font-size:12px;font-weight:700;line-height:1.3;">'+ev.title+'</div>'
+                        +(t?'<div style="font-size:11px;color:#9ca3af;margin-top:2px;">'+t+(ev.channel_name?' · '+ev.channel_name:'')+'</div>':'')
+                        +'</div>';
+                }).join('');
+            })
+            .catch(function(){ el.innerHTML='<p style="padding:12px;font-size:12px;color:#9ca3af;text-align:center;">Indisponible.</p>'; });
+    }
+
+    // ─── Fullscreen ───
+    window.weFullscreen = function() {
+        var container = document.querySelector('#we-layout > div:first-child > div[style*="aspect-ratio"]');
+        var v = document.getElementById('we-video');
+        var el = container || v;
+        if (!el) return;
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+    };
+
+    // ─── Favoris ───
+    window.weToggleFav = function() { addToFavorites(streamId, 'external', null); };
+
+    // ─── Signalement ───
+    window.weReport = function() {
+        var reason = prompt('Raison du signalement :');
+        if (!reason || !reason.trim()) return;
+        var fd = new FormData();
+        fd.append('stream_id', streamId);
+        fd.append('stream_type', 'external');
+        fd.append('reason', reason);
+        fetch('/api/report', { method:'POST', body:fd, credentials:'include' })
+            .then(function(){ showNotification('Signalement envoyé ✅', 'success'); })
+            .catch(function(){ showNotification('Erreur réseau', 'error'); });
+    };
+
+    // ─── Enregistrement ───
+    window.weRecord = function() {
+        var btn = document.getElementById('we-rec-btn');
+        var lbl = document.getElementById('we-rec-label');
+        if (!_recActive) {
+            var mediaEl = document.getElementById('we-video') || document.getElementById('we-audio');
+            if (!mediaEl) { showNotification('Aucun flux actif', 'error'); return; }
+            var stream;
+            try {
+                stream = mediaEl.captureStream ? mediaEl.captureStream() : (mediaEl.mozCaptureStream ? mediaEl.mozCaptureStream() : null);
+            } catch(e) { stream = null; }
+            if (!stream || !window.MediaRecorder) { showNotification('Enregistrement non supporté par ce navigateur', 'error'); return; }
+            _recChunks = [];
+            var opts = {};
+            if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) opts.mimeType = 'video/webm;codecs=vp9,opus';
+            else if (MediaRecorder.isTypeSupported('video/webm')) opts.mimeType = 'video/webm';
+            try { _recMR = new MediaRecorder(stream, opts); }
+            catch(e) { try { _recMR = new MediaRecorder(stream); } catch(e2) { showNotification('Erreur: ' + e2.message, 'error'); return; } }
+            _recMR.ondataavailable = function(e){ if(e.data&&e.data.size>0) _recChunks.push(e.data); };
+            _recMR.onstop = function(){
+                var blob = new Blob(_recChunks, { type: opts.mimeType || 'video/webm' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.download = 'livewatch-' + new Date().toISOString().replace(/[:.]/g,'-').slice(0,19) + '.webm';
+                a.href = url; document.body.appendChild(a); a.click();
+                document.body.removeChild(a); URL.revokeObjectURL(url);
+                showNotification('✅ Enregistrement téléchargé !', 'success');
+                fetch('/api/recording/stop', { method:'POST', credentials:'include' }).catch(function(){});
+            };
+            _recMR.start(1000); _recActive = true;
+            if (lbl) lbl.textContent = 'Arrêter';
+            if (btn) { btn.style.background='#dc2626'; btn.style.color='#fff'; }
+            showNotification('⏺ Enregistrement démarré', 'info');
+            fetch('/api/recording/start', { method:'POST', credentials:'include' }).catch(function(){});
+        } else {
+            if (_recMR && _recMR.state !== 'inactive') _recMR.stop();
+            _recActive = false;
+            if (lbl) lbl.textContent = 'Enregistrer';
+            if (btn) { btn.style.background='#fee2e2'; btn.style.color='#dc2626'; }
+        }
+    };
+
+    // ─── EPG sidebar ───
+    function _loadEPGSidebar() {
+        var el = document.getElementById('we-epg');
+        if (!el) return;
+        fetch('/api/events/upcoming', { credentials:'include' })
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+                var all = [];
+                Object.keys(data).forEach(function(cat){
+                    if (Array.isArray(data[cat])) data[cat].forEach(function(ev){ ev._cat=cat; all.push(ev); });
+                });
+                if (!all.length) { el.innerHTML='<p style="padding:12px;font-size:12px;color:#9ca3af;text-align:center;">Aucun programme.</p>'; return; }
+                all.sort(function(a,b){ return new Date(a.start_time)-new Date(b.start_time); });
+                el.innerHTML = all.slice(0,12).map(function(ev){
+                    var t = ev.start_time ? new Date(ev.start_time).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '';
+                    return '<div style="padding:8px 6px;border-radius:8px;border-bottom:1px solid #f3f4f6;">'
+                        +'<div style="font-size:12px;font-weight:700;line-height:1.3;">'+ev.title+'</div>'
+                        +(t?'<div style="font-size:11px;color:#9ca3af;margin-top:2px;">'+t+(ev.channel_name?' · '+ev.channel_name:'')+'</div>':'')
+                        +'</div>';
+                }).join('');
+            })
+            .catch(function(){ el.innerHTML='<p style="padding:12px;font-size:12px;color:#9ca3af;text-align:center;">Indisponible.</p>'; });
+    }
+
+    window.addEventListener('beforeunload', function(){ if (_hls) _hls.destroy(); });
+
+    // Guard : attendre que HLS.js soit chargé (script defer)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', weInit);
+    } else {
+        weInit();
     }
 })();
 </script>
+
+
+<!-- ── SECTION COMMENTAIRES ── -->
+<div style="max-width:960px;margin-top:20px;" id="we-comments-section">
+    <h2 style="font-size:1rem;font-weight:800;margin:0 0 14px;display:flex;align-items:center;gap:8px;">
+        <span style="width:24px;height:24px;background:#f3f4f6;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;">💬</span>
+        Commentaires
+    </h2>
+    <!-- Formulaire -->
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <input type="text" id="we-cmt-name" placeholder="Votre pseudo" maxlength="50"
+            style="width:140px;border:1px solid #d1d5db;border-radius:10px;padding:8px 12px;font-size:13px;background:inherit;color:inherit;outline:none;flex-shrink:0;"
+            onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'">
+        <input type="text" id="we-cmt-text" placeholder="Votre commentaire sur cette chaîne..."  maxlength="500"
+            style="flex:1;border:1px solid #d1d5db;border-radius:10px;padding:8px 12px;font-size:13px;background:inherit;color:inherit;outline:none;"
+            onkeydown="if(event.key==='Enter')wePostComment()"
+            onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'">
+        <button onclick="wePostComment()"
+            style="background:#dc2626;color:#fff;border:none;padding:8px 16px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;">
+            Envoyer
+        </button>
+    </div>
+    <!-- Liste commentaires -->
+    <div id="we-comments-list" style="display:flex;flex-direction:column;gap:10px;">
+        <p style="font-size:13px;color:#9ca3af;text-align:center;padding:16px;">Chargement des commentaires...</p>
+    </div>
+    <div id="we-more-btn-wrap" style="display:none;text-align:center;margin-top:12px;">
+        <button onclick="weLoadComments(true)" style="background:#f3f4f6;border:1px solid #e5e7eb;padding:8px 20px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+            Voir plus de commentaires
+        </button>
+    </div>
+</div>
+
+<script>
+(function(){
+    var _streamId2 = '{{ stream.id }}';
+    var _page = 1;
+    var _total = 0;
+    var _limit = 10;
+
+    // Charger les commentaires
+    window.weLoadComments = async function(loadMore) {
+        if (loadMore) _page++;
+        var list = document.getElementById('we-comments-list');
+        var moreBtn = document.getElementById('we-more-btn-wrap');
+
+        try {
+            var r = await fetch('/api/streams/'+_streamId2+'/comments?page='+_page+'&limit='+_limit, {credentials:'include'});
+            var d = await r.json();
+            _total = d.total || 0;
+
+            if (!d.comments || !d.comments.length) {
+                if (_page === 1) {
+                    list.innerHTML = '<p style="font-size:13px;color:#9ca3af;text-align:center;padding:16px;">Aucun commentaire. Soyez le premier !</p>';
+                }
+                if (moreBtn) moreBtn.style.display = 'none';
+                return;
+            }
+
+            var html = d.comments.map(function(c){
+                var date = new Date(c.created_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+                return '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;">'
+                    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">'
+                    +'<span style="font-size:12px;font-weight:700;color:#374151;">👤 Anonyme</span>'
+                    +'<div style="display:flex;align-items:center;gap:8px;">'
+                    +'<span style="font-size:11px;color:#9ca3af;">'+date+'</span>'
+                    +'<button onclick="weReportComment('+c.id+')" style="background:none;border:none;cursor:pointer;color:#dc2626;font-size:11px;padding:2px 6px;" title="Signaler">🚩</button>'
+                    +'</div>'
+                    +'</div>'
+                    +'<p style="font-size:13px;margin:0;color:#374151;line-height:1.6;">'+_escHtml2(c.content)+'</p>'
+                    +'</div>';
+            }).join('');
+
+            if (loadMore) {
+                list.insertAdjacentHTML('beforeend', html);
+            } else {
+                list.innerHTML = html;
+            }
+
+            // Bouton "Voir plus"
+            var loaded = (_page - 1) * _limit + d.comments.length;
+            if (moreBtn) moreBtn.style.display = loaded < _total ? 'block' : 'none';
+
+        } catch(e) {
+            if (!loadMore) list.innerHTML = '<p style="font-size:13px;color:#dc2626;text-align:center;padding:16px;">Erreur chargement.</p>';
+        }
+    };
+
+    window.wePostComment = async function() {
+        var nameEl = document.getElementById('we-cmt-name');
+        var textEl = document.getElementById('we-cmt-text');
+        var text = textEl ? textEl.value.trim() : '';
+        var name = nameEl ? nameEl.value.trim() || 'Anonyme' : 'Anonyme';
+
+        if (!text || text.length < 2) {
+            showNotification('Commentaire trop court (min 2 caractères)', 'error');
+            return;
+        }
+
+        var fd = new FormData();
+        fd.append('content', text);
+        fd.append('username', name);
+
+        try {
+            var r = await fetch('/api/streams/'+_streamId2+'/comments', {method:'POST', body:fd, credentials:'include'});
+            var d = await r.json();
+            if (d.success) {
+                if (textEl) textEl.value = '';
+                _page = 1;
+                await weLoadComments(false);
+                showNotification('Commentaire publié ✅', 'success');
+            } else {
+                showNotification(d.error || 'Erreur publication', 'error');
+            }
+        } catch(e) {
+            showNotification('Erreur réseau', 'error');
+        }
+    };
+
+    window.weReportComment = async function(id) {
+        var reason = prompt('Raison du signalement (optionnel):') || 'Contenu inapproprié';
+        var fd = new FormData();
+        fd.append('reason', reason);
+        try {
+            var r = await fetch('/api/comments/'+id+'/report', {method:'POST', body:fd, credentials:'include'});
+            if (r.ok) showNotification('Signalement envoyé ✅', 'success');
+        } catch(e) {}
+    };
+
+    function _escHtml2(t) {
+        var d = document.createElement('div');
+        d.appendChild(document.createTextNode(t));
+        return d.innerHTML;
+    }
+
+    // Charger les commentaires au chargement
+    document.addEventListener('DOMContentLoaded', function() {
+        weLoadComments(false);
+    });
+})();
+</script>
+
 {% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Mon Profil - {{ app_name }}{% endblock %}
+{% block content %}
+<div style="max-width:800px;margin:0 auto;">
+    <h1 style="font-size:1.6rem;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:12px;">
+        <span style="width:40px;height:40px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;">👤</span>
+        Mon Profil
+    </h1>
+    <p style="color:#6b7280;font-size:14px;margin:0 0 28px;">Votre espace personnel sur {{ app_name }}. Aucun compte requis — votre session est identifiée de manière anonyme.</p>
+
+    <!-- Carte visiteur -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px;margin-bottom:16px;" class="p-card">
+        <style>html.dark .p-card{background:#1f2937;border-color:#374151;}</style>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
+            <div style="width:64px;height:64px;background:linear-gradient(135deg,#dc2626,#f97316);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;">
+                👤
+            </div>
+            <div>
+                <div style="font-size:1.1rem;font-weight:800;">Visiteur Anonyme</div>
+                <div style="font-size:13px;color:#6b7280;margin-top:2px;">ID: <code id="p-vid" style="background:#f3f4f6;padding:2px 8px;border-radius:4px;font-size:12px;">{{ visitor_id[:12] }}...</code></div>
+                <div style="font-size:12px;color:#9ca3af;margin-top:4px;">🕐 Membre depuis {{ member_since }}</div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;">
+            <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:1.5rem;font-weight:900;color:#dc2626;">{{ fav_count }}</div>
+                <div style="font-size:11px;color:#9ca3af;margin-top:2px;">⭐ Favoris</div>
+            </div>
+            <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:1.5rem;font-weight:900;color:#2563eb;">{{ view_count }}</div>
+                <div style="font-size:11px;color:#9ca3af;margin-top:2px;">👁 Vues</div>
+            </div>
+            <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:1.5rem;font-weight:900;color:#16a34a;">{{ stream_count }}</div>
+                <div style="font-size:11px;color:#9ca3af;margin-top:2px;">📺 Lives créés</div>
+            </div>
+            <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:1.5rem;font-weight:900;color:#7c3aed;">{{ lang_pref }}</div>
+                <div style="font-size:11px;color:#9ca3af;margin-top:2px;">🌐 Langue</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Favoris récents -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;" class="p-card">
+        <div style="padding:16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
+            <h2 style="font-size:15px;font-weight:800;margin:0;">⭐ Mes Favoris</h2>
+            <span style="font-size:12px;color:#9ca3af;">{{ fav_count }} au total</span>
+        </div>
+        <div id="profile-favs" style="padding:12px;">
+            <div style="text-align:center;padding:20px;color:#9ca3af;font-size:13px;">
+                <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;display:block;margin-bottom:8px;"></i>
+                Chargement de vos favoris...
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/settings" style="display:flex;align-items:center;gap:8px;background:#7c3aed;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+            ⚙️ Paramètres
+        </a>
+        <a href="/go-live" style="display:flex;align-items:center;gap:8px;background:#dc2626;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;">
+            🔴 Démarrer un live
+        </a>
+        <button onclick="pExportData()" style="display:flex;align-items:center;gap:8px;background:#f3f4f6;border:1px solid #e5e7eb;padding:12px 22px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;color:inherit;">
+            📥 Exporter mes données
+        </button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Charger les favoris
+    fetch('/api/favorites', {credentials:'include'})
+        .then(function(r){return r.json();})
+        .then(function(favs){
+            var el = document.getElementById('profile-favs');
+            if (!el) return;
+            if (!favs.length) {
+                el.innerHTML = '<p style="text-align:center;color:#9ca3af;font-size:13px;padding:20px 0;">Aucun favori pour le moment.<br><a href="/" style="color:#dc2626;">Découvrir des chaînes →</a></p>';
+                return;
+            }
+            el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;">' +
+                favs.slice(0,12).map(function(f){
+                    return '<a href="'+f.url+'" style="display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;background:#fff;">'
+                        +'<div style="height:60px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;">'
+                        +(f.logo?'<img src="'+f.logo+'" style="max-width:100%;max-height:50px;object-fit:contain;padding:6px;" onerror="this.style.display=\'none\'">':'<i class="fas fa-tv" style="color:#d1d5db;"></i>')
+                        +'</div><div style="padding:7px 9px;"><div style="font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+f.title+'</div></div></a>';
+                }).join('') + '</div>';
+        })
+        .catch(function(){});
+});
+
+function pExportData() {
+    var data = {
+        visitor_id: document.getElementById('p-vid').textContent,
+        favorites: JSON.parse(localStorage.getItem('lw_favorites') || '[]'),
+        settings: JSON.parse(localStorage.getItem('lw_settings_v3') || '{}'),
+        exported_at: new Date().toISOString()
+    };
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'livewatch-data.json';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showNotification('Données exportées ✅', 'success');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,1174 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin - {{ app_name }}{% endblock %}
+{% block head %}
+<style>
+/* ═══ ADMIN CSS — Indépendant de Tailwind, 100% fonctionnel ═══ */
+
+/* Tabs */
+.atab-nav { display:flex; overflow-x:auto; border-bottom:2px solid #e5e7eb; gap:0; -webkit-overflow-scrolling:touch; }
+html.dark .atab-nav { border-color:#374151; }
+.atab-btn {
+    flex-shrink:0; padding:10px 16px; font-size:13px; font-weight:700;
+    white-space:nowrap; cursor:pointer; border:none; background:transparent;
+    border-bottom:3px solid transparent; margin-bottom:-2px; color:#6b7280;
+    transition:all .15s ease; border-radius:8px 8px 0 0;
+}
+.atab-btn:hover { color:#dc2626; background:rgba(220,38,38,.05); }
+.atab-btn.on { border-bottom-color:#dc2626 !important; color:#dc2626 !important; background:#fff !important; }
+html.dark .atab-btn.on { background:#1f2937 !important; color:#f87171 !important; }
+.atab-panel { display:none; }
+.atab-panel.on { display:block; }
+
+/* Stat cards */
+.astat {
+    background:#fff; border:1px solid #e5e7eb; border-radius:14px;
+    padding:16px; transition:all .2s;
+}
+.astat:hover { box-shadow:0 4px 18px rgba(0,0,0,.1); transform:translateY(-2px); }
+html.dark .astat { background:#1f2937; border-color:#374151; }
+/* Fix sous-cards internes de l'astat (Fréquentation, etc.) */
+html.dark .astat [style*="background:#f9fafb"],
+html.dark .astat [style*="background:#fff"] { background:#111827 !important; color:#f9fafb !important; }
+
+/* Table */
+.atable { width:100%; border-collapse:collapse; font-size:13px; }
+.atable th { padding:10px 14px; text-align:left; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6b7280; background:#f9fafb; border-bottom:1px solid #e5e7eb; }
+html.dark .atable th { background:#111827; border-color:#374151; color:#9ca3af; }
+.atable td { padding:10px 14px; border-bottom:1px solid #f3f4f6; vertical-align:middle; color:inherit; }
+html.dark .atable td { border-color:#374151; }
+.atable tr:hover td { background:#f9fafb; }
+html.dark .atable tr:hover td { background:rgba(255,255,255,.03); }
+
+/* Badges */
+.abadge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
+.ab-g { background:#dcfce7; color:#16a34a; }
+.ab-r { background:#fee2e2; color:#dc2626; }
+.ab-b { background:#dbeafe; color:#1d4ed8; }
+.ab-y { background:#fef9c3; color:#a16207; }
+.ab-gr { background:#f3f4f6; color:#4b5563; }
+html.dark .ab-g { background:#052e16; color:#4ade80; }
+html.dark .ab-r { background:#450a0a; color:#fca5a5; }
+html.dark .ab-b { background:#172554; color:#93c5fd; }
+html.dark .ab-y { background:#422006; color:#fde68a; }
+html.dark .ab-gr { background:#374151; color:#d1d5db; }
+
+/* Buttons */
+.abtn { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:8px; border:none; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; }
+.ab-btn-b { background:#dbeafe; color:#1d4ed8; } .ab-btn-b:hover { background:#bfdbfe; }
+.ab-btn-r { background:#fee2e2; color:#dc2626; } .ab-btn-r:hover { background:#fecaca; }
+.ab-btn-g { background:#dcfce7; color:#16a34a; } .ab-btn-g:hover { background:#bbf7d0; }
+.ab-btn-y { background:#fef9c3; color:#a16207; } .ab-btn-y:hover { background:#fef08a; }
+html.dark .ab-btn-b { background:#1e3a5f; color:#93c5fd; }
+html.dark .ab-btn-r { background:#450a0a; color:#fca5a5; }
+html.dark .ab-btn-g { background:#052e16; color:#4ade80; }
+html.dark .ab-btn-y { background:#422006; color:#fde68a; }
+
+/* Input admin */
+.a-inp { width:100%; border:1px solid #d1d5db; border-radius:8px; padding:8px 12px; font-size:13px; outline:none; background:inherit; color:inherit; }
+.a-inp:focus { border-color:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,.12); }
+html.dark .a-inp { border-color:#4b5563; }
+
+/* Pulse dot */
+.apulse { display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e; animation:apulseAnim 2s infinite; }
+@keyframes apulseAnim { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+/* Sparkline */
+#asp-bars { display:flex; align-items:flex-end; gap:2px; height:60px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:20px;">
+
+<!-- ═══ HEADER ═══ -->
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 style="font-size:1.5rem;font-weight:900;margin:0 0 4px;display:flex;align-items:center;gap:10px;">
+            <span style="width:36px;height:36px;background:linear-gradient(135deg,#dc2626,#f97316);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;">⚙</span>
+            Dashboard Admin
+        </h1>
+        <p style="font-size:13px;color:#6b7280;margin:0;display:flex;align-items:center;gap:8px;">
+            <span class="apulse"></span>
+            Connecté : <strong>{{ user.username }}</strong>
+            {% if user.is_owner %}&nbsp;<span style="background:#f3e8ff;color:#7c3aed;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700;">👑 Propriétaire</span>{% endif %}
+            {% if is_syncing %}&nbsp;<span style="color:#d97706;font-size:12px;font-weight:700;">🔄 Sync en cours...</span>
+            {% elif last_sync %}&nbsp;<span style="color:#9ca3af;font-size:12px;">Sync: {{ last_sync.strftime('%d/%m %H:%M') }}</span>{% endif %}
+        </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="aAction('/api/admin/iptv/sync','Lancer la synchronisation IPTV ? (quelques minutes)','POST')" class="abtn ab-btn-b">🔄 Sync IPTV</button>
+        <button onclick="aAction('/api/admin/epg/seed','Régénérer les événements EPG ?','POST')" class="abtn ab-btn-y">📅 Reset EPG</button>
+        <a href="/api/admin/config/export" class="abtn ab-btn-gr" style="text-decoration:none;background:#f3f4f6;color:#374151;">⬇ .env</a>
+        <a href="/" class="abtn" style="text-decoration:none;background:#f3f4f6;color:#374151;">🏠 Site</a>
+        <a href="/admin/logout" class="abtn ab-btn-r" style="text-decoration:none;">🚪 Déco</a>
+    </div>
+</div>
+
+<!-- ═══ UTILISATEURS ACTIFS TEMPS RÉEL ═══ -->
+<div style="background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:18px;padding:20px;border:1px solid #334155;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:10px;height:10px;background:#22c55e;border-radius:50%;box-shadow:0 0 0 4px rgba(34,197,94,.2);animation:apulseAnim 2s infinite;"></div>
+            <span style="color:#fff;font-weight:800;font-size:15px;">Utilisateurs actifs en ce moment</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span id="aws-badge" style="font-size:11px;padding:4px 10px;border-radius:99px;background:#1e3a5f;color:#93c5fd;font-weight:700;">⚡ Connexion...</span>
+            <span id="aws-ts" style="font-size:11px;color:#475569;"></span>
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;text-align:center;">
+            <div id="aws-count" style="font-size:3.5rem;font-weight:900;color:#4ade80;font-variant-numeric:tabular-nums;line-height:1;transition:color .3s;">0</div>
+            <div style="color:#94a3b8;font-size:13px;margin-top:6px;">utilisateurs en ligne</div>
+            <div style="color:#64748b;font-size:11px;margin-top:2px;">(actifs dans les 5 dernières min)</div>
+        </div>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;">
+            <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Activité (60 secondes)</div>
+            <div id="asp-bars" style="display:flex;align-items:flex-end;gap:2px;height:60px;"></div>
+        </div>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;">
+            <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Pages visitées</div>
+            <div id="aws-pages" style="color:#64748b;font-size:12px;">Chargement...</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ STATS GRAPHIQUE HISTORIQUE ═══ -->
+<div style="background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:20px;" class="astat" style="background:inherit;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-size:15px;font-weight:800;margin:0;display:flex;align-items:center;gap:8px;">📈 Fréquentation</h2>
+        <div style="display:flex;gap:6px;">
+            <button onclick="aLoadHistory('week',this)" id="ahb-week" class="abtn ab-btn-r" style="font-size:12px;padding:5px 12px;">7 jours</button>
+            <button onclick="aLoadHistory('month',this)" id="ahb-month" class="abtn ab-btn-gr" style="font-size:12px;padding:5px 12px;background:#f3f4f6;color:#374151;">30 jours</button>
+            <button onclick="aLoadHistory('year',this)" id="ahb-year" class="abtn ab-btn-gr" style="font-size:12px;padding:5px 12px;background:#f3f4f6;color:#374151;">12 mois</button>
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+        <div style="text-align:center;background:#f9fafb;border-radius:10px;padding:12px;">
+            <div id="ahk-u" style="font-size:1.5rem;font-weight:900;color:#dc2626;">—</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:2px;">Visiteurs uniques</div>
+        </div>
+        <div style="text-align:center;background:#f9fafb;border-radius:10px;padding:12px;">
+            <div id="ahk-v" style="font-size:1.5rem;font-weight:900;color:#2563eb;">—</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:2px;">Pages vues</div>
+        </div>
+        <div style="text-align:center;background:#f9fafb;border-radius:10px;padding:12px;">
+            <div id="ahk-p" style="font-size:1.5rem;font-weight:900;color:#16a34a;">—</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:2px;">Pic simultané</div>
+        </div>
+    </div>
+    <div style="position:relative;height:200px;">
+        <canvas id="ah-chart"></canvas>
+        <div id="ah-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#9ca3af;">Chargement du graphique...</div>
+    </div>
+</div>
+
+<!-- ═══ STAT CARDS ═══ -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;">
+    <div class="astat">
+        <div style="font-size:1.4rem;font-weight:900;color:#2563eb;" id="ast-streams">{{ stats.total_streams }}</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">📺 Streams</div>
+        <div style="font-size:11px;color:#22c55e;" id="ast-live">{{ stats.live_streams }} en direct</div>
+    </div>
+    <div class="astat">
+        <div style="font-size:1.4rem;font-weight:900;color:#7c3aed;">{{ stats.iptv_channels }}</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">🌍 Chaînes TV</div>
+        <div style="font-size:11px;color:#9ca3af;">{{ stats.iptv_playlists }} playlists</div>
+    </div>
+    <div class="astat">
+        <div style="font-size:1.4rem;font-weight:900;color:#0891b2;" id="ast-visitors">{{ stats.total_visitors }}</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">👥 Visiteurs</div>
+        <div style="font-size:11px;color:#9ca3af;">{{ stats.tracked_locations }} géolocalisés</div>
+    </div>
+    <div class="astat" style="position:relative;">
+        <div style="font-size:1.4rem;font-weight:900;color:#d97706;">{{ stats.unread_feedback }}</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">💬 Avis non lus</div>
+        <div style="font-size:11px;color:#9ca3af;">{{ stats.total_feedback }} total</div>
+        {% if stats.unread_feedback > 0 %}<div style="position:absolute;top:10px;right:10px;width:8px;height:8px;background:#dc2626;border-radius:50%;animation:apulseAnim 1.5s infinite;"></div>{% endif %}
+    </div>
+    <div class="astat">
+        <div style="font-size:1.4rem;font-weight:900;color:#16a34a;">{{ stats.active_announcements }}</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">📢 Annonces actives</div>
+        <div style="font-size:11px;color:#9ca3af;">{{ stats.total_events }} événements EPG</div>
+    </div>
+    <div class="astat">
+        <div style="font-size:1.4rem;font-weight:900;color:#dc2626;">{{ stats.blocked_ips }}</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">🔒 IPs bloquées</div>
+        <div style="font-size:11px;color:#dc2626;">{{ stats.total_reports }} signalements</div>
+    </div>
+</div>
+
+<!-- ═══ DB STATUS ═══ -->
+<div id="adb-bar" style="display:none;background:#fee2e2;border:1px solid #fecaca;color:#dc2626;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;">
+    ⚠️ <span id="adb-msg">PostgreSQL : vérification...</span>
+</div>
+
+<!-- ═══ TABS ═══ -->
+<div>
+    <div class="atab-nav">
+        <button class="atab-btn on"  onclick="aShowTab('streams',this)">📺 Streams <span style="font-size:11px;background:#f3f4f6;padding:1px 6px;border-radius:99px;margin-left:4px;">{{ stats.total_streams }}</span></button>
+        <button class="atab-btn"     onclick="aShowTab('external',this)">📡 Flux ext. <span style="font-size:11px;background:#f3f4f6;padding:1px 6px;border-radius:99px;margin-left:4px;">{{ stats.external_streams }}</span></button>
+        <button class="atab-btn"     onclick="aShowTab('iptv',this)">🌍 TV <span style="font-size:11px;background:#f3f4f6;padding:1px 6px;border-radius:99px;margin-left:4px;">{{ stats.iptv_playlists }}</span></button>
+        <button class="atab-btn"     onclick="aShowTab('epg',this)">📅 EPG <span style="font-size:11px;background:#e0e7ff;color:#4338ca;padding:1px 6px;border-radius:99px;margin-left:4px;">{{ stats.upcoming_events }}</span></button>
+        <button class="atab-btn"     onclick="aShowTab('feedback',this)">💬 Avis {% if stats.unread_feedback > 0 %}<span style="font-size:11px;background:#fee2e2;color:#dc2626;padding:1px 6px;border-radius:99px;margin-left:4px;">{{ stats.unread_feedback }}</span>{% endif %}</button>
+        <button class="atab-btn"     onclick="aShowTab('announcements',this)">📢 Annonces <span style="font-size:11px;background:#fef9c3;color:#a16207;padding:1px 6px;border-radius:99px;margin-left:4px;">{{ stats.active_announcements }}</span></button>
+        <button class="atab-btn"     onclick="aShowTab('comments',this)">💬 Chat</button>
+        <button class="atab-btn"     onclick="aShowTab('reports',this)">🚨 Signalements{% if stats.total_reports > 0 %} <span style="font-size:11px;background:#fee2e2;color:#dc2626;padding:1px 6px;border-radius:99px;margin-left:4px;">{{ stats.total_reports }}</span>{% endif %}</button>
+        <button class="atab-btn"     onclick="aShowTab('ips',this)">🔒 IPs</button>
+    </div>
+
+    <!-- ── Tab: Streams utilisateur ── -->
+    <div id="atab-streams" class="atab-panel on" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <style>html.dark .atab-panel{background:#1f2937;border-color:#374151;}</style>
+        <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-weight:700;margin:0;font-size:14px;">Streams utilisateurs</h3>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Titre</th><th>Catégorie</th><th>Statut</th><th>Vues</th><th>Créé</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for s in user_streams %}
+                <tr id="str-{{ s.id }}">
+                    <td><div style="font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s.title }}</div></td>
+                    <td><span class="abadge ab-gr">{{ s.category }}</span></td>
+                    <td>
+                        {% if s.is_live %}<span class="abadge ab-g live-badge">🔴 LIVE</span>
+                        {% elif s.is_blocked %}<span class="abadge ab-r">❌ Bloqué</span>
+                        {% else %}<span class="abadge ab-gr">⏹ Terminé</span>{% endif %}
+                    </td>
+                    <td style="color:#6b7280;">{{ s.viewer_count }}</td>
+                    <td style="font-size:11px;color:#9ca3af;">{{ s.created_at.strftime('%d/%m %H:%M') }}</td>
+                    <td>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <a href="/watch/user/{{ s.id }}" target="_blank" class="abtn ab-btn-b">👁</a>
+                            {% if not s.is_blocked %}
+                            <button onclick="aAction('/api/admin/streams/{{ s.id }}/block','Bloquer ce stream ?')" class="abtn ab-btn-r">🔒</button>
+                            {% else %}
+                            <button onclick="aAction('/api/admin/streams/{{ s.id }}/unblock','Débloquer ce stream ?')" class="abtn ab-btn-g">🔓</button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucun stream</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Tab: Flux externes ── -->
+    <div id="atab-external" class="atab-panel" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb;"><h3 style="font-weight:700;margin:0;font-size:14px;">Flux externes ({{ stats.external_streams }})</h3></div>
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Titre</th><th>Catégorie</th><th>Pays</th><th>Type</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for s in external_streams %}
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            {% if s.logo %}<img src="{{ s.logo }}" style="width:26px;height:26px;object-fit:contain;border-radius:4px;" loading="lazy" onerror="this.style.display='none'">{% endif %}
+                            <span style="font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s.title }}</span>
+                        </div>
+                    </td>
+                    <td><span class="abadge ab-gr">{{ s.category }}</span></td>
+                    <td style="font-size:12px;">{% if s.country %}<img src="https://flagcdn.com/w20/{{ s.country|lower }}.png" style="width:18px;height:12px;object-fit:cover;border-radius:2px;vertical-align:middle;margin-right:4px;" onerror="this.style.display='none'">{% endif %}{{ s.country }}</td>
+                    <td><span class="abadge ab-b">{{ s.stream_type|upper }}</span></td>
+                    <td>{% if s.is_active %}<span class="abadge ab-g">✅ Actif</span>{% else %}<span class="abadge ab-r">❌ Off</span>{% endif %}</td>
+                    <td>
+                        <button onclick="aAction('/api/admin/external/{{ s.id }}/toggle')" class="abtn {% if s.is_active %}ab-btn-r{% else %}ab-btn-g{% endif %}">
+                            {% if s.is_active %}⏸ Désact.{% else %}▶ Activer{% endif %}
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucun flux externe</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Tab: IPTV/TV ── -->
+    <div id="atab-iptv" class="atab-panel" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
+            <h3 style="font-weight:700;margin:0;font-size:14px;">Playlists Chaînes TV</h3>
+            <button onclick="aAction('/api/admin/iptv/sync','Lancer la synchronisation ?')" class="abtn ab-btn-b">🔄 Sync tout</button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Pays</th><th>Chaînes</th><th>Dernière sync</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for pl in iptv_playlists %}
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            {% if pl.country %}<img src="https://flagcdn.com/w20/{{ pl.country|lower }}.png" style="width:20px;height:14px;object-fit:cover;border-radius:2px;" onerror="this.style.display='none'">{% endif %}
+                            <span style="font-weight:600;font-size:13px;">{{ pl.display_name or pl.name }}</span>
+                        </div>
+                    </td>
+                    <td style="font-weight:700;color:#374151;">{{ pl.channel_count or 0 }}</td>
+                    <td style="font-size:12px;color:#9ca3af;">{{ pl.last_sync.strftime('%d/%m %H:%M') if pl.last_sync else 'Jamais' }}</td>
+                    <td>
+                        {% if pl.sync_status == 'success' %}<span class="abadge ab-g">✅ OK</span>
+                        {% elif pl.sync_status == 'error' %}<span class="abadge ab-r" title="{{ pl.sync_error }}">❌ Erreur</span>
+                        {% else %}<span class="abadge ab-gr">⏳ En attente</span>{% endif %}
+                    </td>
+                    <td>
+                        <button onclick="aAction('/api/admin/iptv/playlist/{{ pl.name }}/refresh')" class="abtn ab-btn-b">🔄 Sync</button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucune playlist</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Tab: EPG ── -->
+    <div id="atab-epg" class="atab-panel" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+                <h3 style="font-weight:700;margin:0;font-size:14px;">Événements EPG</h3>
+                <p style="font-size:12px;color:#9ca3af;margin:2px 0 0;">{{ stats.total_events }} événements · {{ stats.upcoming_events }} à venir</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <a href="/events" target="_blank" class="abtn ab-btn-b" style="text-decoration:none;">📅 Page publique</a>
+                <button onclick="aAction('/api/admin/epg/seed','Régénérer tous les événements EPG ?')" class="abtn ab-btn-y">🔄 Reset EPG</button>
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Titre</th><th>Chaîne</th><th>Catégorie</th><th>Pays</th><th>Horaire</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for ev in epg_events[:100] %}
+                <tr>
+                    <td style="font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ ev.title }}</td>
+                    <td style="font-size:12px;color:#6b7280;">{{ ev.channel_name or '—' }}</td>
+                    <td><span class="abadge ab-b">{{ ev.category }}</span></td>
+                    <td style="font-size:12px;">{{ ev.country or '—' }}</td>
+                    <td style="font-size:12px;color:#9ca3af;white-space:nowrap;">{{ ev.start_time.strftime('%d/%m %H:%M') if ev.start_time else '—' }}</td>
+                    <td>
+                        <button onclick="aAction('/api/admin/epg/{{ ev.id }}/delete','Supprimer cet événement ?')" class="abtn ab-btn-r">🗑</button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucun événement EPG. Cliquez "Reset EPG" pour en générer.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Tab: Avis utilisateurs ── -->
+    <div id="atab-feedback" class="atab-panel" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
+            <h3 style="font-weight:700;margin:0;font-size:14px;">Avis des utilisateurs</h3>
+            {% if stats.unread_feedback > 0 %}<span class="abadge ab-r">{{ stats.unread_feedback }} non lu(s)</span>{% endif %}
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Note</th><th>Message</th><th>Email</th><th>Date</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for fb in feedbacks %}
+                <tr id="fbr-{{ fb.id }}" style="{% if not fb.is_read %}background:rgba(251,191,36,.06);{% endif %}">
+                    <td style="font-size:1rem;color:#f59e0b;white-space:nowrap;">{% for i in range(fb.rating) %}★{% endfor %}{% for i in range(5-fb.rating) %}<span style="color:#e5e7eb;">★</span>{% endfor %}</td>
+                    <td style="max-width:280px;">
+                        <div style="font-size:13px;{% if not fb.is_read %}font-weight:700;{% endif %}overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ fb.message[:180] }}{% if fb.message|length > 180 %}...{% endif %}</div>
+                    </td>
+                    <td>
+                        {% if fb.email %}<a href="mailto:{{ fb.email }}" style="color:#2563eb;font-size:12px;text-decoration:none;">📧 {{ fb.email }}</a>
+                        {% else %}<span style="color:#9ca3af;font-size:12px;">—</span>{% endif %}
+                    </td>
+                    <td style="font-size:11px;color:#9ca3af;white-space:nowrap;">{{ fb.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        <div style="display:flex;gap:6px;">
+                            {% if not fb.is_read %}
+                            <button onclick="aMarkFbRead('{{ fb.id }}')" class="abtn ab-btn-b" title="Marquer comme lu">✓ Lu</button>
+                            {% endif %}
+                            <button onclick="aDelFb('{{ fb.id }}')" class="abtn ab-btn-r" title="Supprimer">🗑</button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucun avis reçu</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Tab: Annonces ── -->
+    <div id="atab-announcements" class="atab-panel" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <!-- Formulaire création -->
+        <div style="padding:20px;border-bottom:1px solid #e5e7eb;">
+            <h3 style="font-weight:700;margin:0 0 16px;font-size:14px;">📢 Créer une annonce</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                <div>
+                    <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;display:block;margin-bottom:4px;">Titre *</label>
+                    <input type="text" id="ann-title" maxlength="200" placeholder="Titre de l'annonce" class="a-inp">
+                </div>
+                <div>
+                    <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;display:block;margin-bottom:4px;">Type</label>
+                    <select id="ann-type" class="a-inp">
+                        <option value="info">💬 Information</option>
+                        <option value="warning">⚠️ Important</option>
+                        <option value="update">🔄 Mise à jour</option>
+                        <option value="feature">🚀 Nouveauté</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;display:block;margin-bottom:4px;">Message *</label>
+                <textarea id="ann-message" rows="3" maxlength="2000" placeholder="Message qui sera visible par tous les utilisateurs dans la page Événements..." class="a-inp" style="resize:vertical;"></textarea>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+                <div>
+                    <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;display:block;margin-bottom:4px;">Expiration (heures, 0 = jamais)</label>
+                    <input type="number" id="ann-expires" min="0" max="8760" value="0" style="width:120px;" class="a-inp">
+                </div>
+                <button onclick="aCreateAnn()" id="ann-submit-btn"
+                    style="background:#dc2626;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s;"
+                    onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">
+                    📢 Publier l'annonce
+                </button>
+            </div>
+            <div id="ann-feedback" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;"></div>
+        </div>
+        <!-- Liste des annonces -->
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Type</th><th>Titre</th><th>Message</th><th>Créée</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="ann-tbody">
+                {% for ann in announcements %}
+                <tr id="annr-{{ ann.id }}">
+                    <td style="font-size:1.2rem;">{% if ann.type=='info' %}💬{% elif ann.type=='warning' %}⚠️{% elif ann.type=='update' %}🔄{% elif ann.type=='feature' %}🚀{% else %}📢{% endif %}</td>
+                    <td style="font-weight:700;font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ ann.title }}</td>
+                    <td style="font-size:12px;color:#6b7280;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ ann.message[:90] }}...</td>
+                    <td style="font-size:11px;color:#9ca3af;white-space:nowrap;">{{ ann.created_at.strftime('%d/%m %H:%M') }}</td>
+                    <td>{% if ann.is_active %}<span class="abadge ab-g">✅ Active</span>{% else %}<span class="abadge ab-gr">⏸ Off</span>{% endif %}</td>
+                    <td>
+                        <div style="display:flex;gap:6px;">
+                            <button onclick="aToggleAnn('{{ ann.id }}')" class="abtn {% if ann.is_active %}ab-btn-y{% else %}ab-btn-g{% endif %}">{% if ann.is_active %}⏸{% else %}▶{% endif %}</button>
+                            <button onclick="aDelAnn('{{ ann.id }}')" class="abtn ab-btn-r">🗑</button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucune annonce créée. Utilisez le formulaire ci-dessus.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Tab: Chat/Commentaires ── -->
+    <div id="atab-comments" class="atab-panel" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb;"><h3 style="font-weight:700;margin:0;font-size:14px;">Commentaires Chat ({{ stats.total_comments }})</h3></div>
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Contenu</th><th>Date</th><th>Signalements</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for c in recent_comments %}
+                <tr id="cmtr-{{ c.id }}">
+                    <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;">{{ c.content[:120] }}</td>
+                    <td style="font-size:11px;color:#9ca3af;white-space:nowrap;">{{ c.created_at.strftime('%d/%m %H:%M') }}</td>
+                    <td><span class="abadge {% if c.report_count > 0 %}ab-r{% else %}ab-gr{% endif %}">{{ c.report_count }}</span></td>
+                    <td>{% if c.is_deleted %}<span class="abadge ab-r">Supprimé</span>{% elif c.is_auto_hidden %}<span class="abadge ab-y">Masqué auto</span>{% else %}<span class="abadge ab-g">Visible</span>{% endif %}</td>
+                    <td>
+                        {% if not c.is_deleted %}
+                        <button onclick="aAction('/api/admin/comments/{{ c.id }}/delete','Supprimer ce commentaire ?')" class="abtn ab-btn-r">🗑</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucun commentaire</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Tab: Signalements ── -->
+    <div id="atab-reports" class="atab-panel" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb;"><h3 style="font-weight:700;margin:0;font-size:14px;">Signalements ({{ stats.total_reports }})</h3></div>
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Raison</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for r in pending_reports %}
+                <tr id="rptr-{{ r.id }}">
+                    <td style="font-size:13px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.reason }}</td>
+                    <td style="font-size:11px;color:#9ca3af;white-space:nowrap;">{{ r.created_at.strftime('%d/%m %H:%M') }}</td>
+                    <td>{% if r.resolved %}<span class="abadge ab-g">✅ Résolu</span>{% else %}<span class="abadge ab-r">⚠️ En attente</span>{% endif %}</td>
+                    <td>
+                        {% if not r.resolved %}
+                        <button onclick="aAction('/api/admin/reports/{{ r.id }}/resolve','Marquer comme résolu ?')" class="abtn ab-btn-g">✅ Résoudre</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucun signalement en attente ✅</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Tab: IPs bloquées ── -->
+    <div id="atab-ips" class="atab-panel" style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+        <!-- Formulaire bloquer IP -->
+        <div style="padding:16px;border-bottom:1px solid #e5e7eb;">
+            <h3 style="font-weight:700;margin:0 0 12px;font-size:14px;">Bloquer une IP</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                <div>
+                    <label style="font-size:11px;font-weight:700;color:#9ca3af;display:block;margin-bottom:4px;">Adresse IP</label>
+                    <input type="text" id="aip-addr" placeholder="Ex: 192.168.1.1" class="a-inp" style="width:180px;">
+                </div>
+                <div>
+                    <label style="font-size:11px;font-weight:700;color:#9ca3af;display:block;margin-bottom:4px;">Raison</label>
+                    <input type="text" id="aip-reason" placeholder="Raison du blocage" class="a-inp" style="width:240px;">
+                </div>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+                    <input type="checkbox" id="aip-perm"> Permanent
+                </label>
+                <button onclick="aBlockIP()" class="abtn ab-btn-r" style="font-size:13px;padding:8px 16px;">🔒 Bloquer</button>
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="atable">
+                <thead><tr><th>Adresse IP</th><th>Raison</th><th>Bloquée le</th><th>Expire</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for ip in blocked_ips %}
+                <tr id="ipr-{{ ip.id }}">
+                    <td style="font-family:monospace;font-size:13px;font-weight:700;">{{ ip.ip_address }}</td>
+                    <td style="font-size:13px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ ip.reason }}</td>
+                    <td style="font-size:11px;color:#9ca3af;white-space:nowrap;">{{ ip.blocked_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td style="font-size:11px;color:#9ca3af;white-space:nowrap;">{% if ip.is_permanent %}<span class="abadge ab-r">Permanent</span>{% elif ip.expires_at %}{{ ip.expires_at.strftime('%d/%m/%Y') }}{% else %}—{% endif %}</td>
+                    <td>
+                        <button onclick="aAction('/api/admin/ips/{{ ip.id }}/unblock','Débloquer cette IP ?')" class="abtn ab-btn-g">🔓 Débloquer</button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">Aucune IP bloquée</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div><!-- end tabs -->
+
+<!-- ═══ CARTE DU MONDE ═══ (EN DEHORS DES TABS) -->
+<div style="background:#fff;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;" class="astat">
+    <div style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div>
+            <h2 style="font-weight:800;font-size:15px;margin:0;">🗺️ Carte des utilisateurs</h2>
+            <p style="font-size:12px;color:#9ca3af;margin:2px 0 0;">Localisation géographique de vos visiteurs (basée sur IP)</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span id="amap-total" style="font-size:12px;padding:4px 12px;background:#dbeafe;color:#1d4ed8;border-radius:99px;font-weight:700;">Chargement...</span>
+            <button onclick="aLoadMap(true)" class="abtn ab-btn-b">🔄 Actualiser</button>
+        </div>
+    </div>
+    <div style="padding:20px;">
+        <!-- Leaflet Map -->
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <div id="amap-container" style="position:relative;border-radius:12px;overflow:hidden;height:420px;margin-bottom:16px;border:1px solid #e5e7eb;">
+            <div id="amap-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#6b7280;z-index:1000;background:rgba(255,255,255,.9);">
+                <i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#2563eb;"></i>
+                <p style="font-size:13px;margin:0;">Chargement de la carte...</p>
+            </div>
+            <div id="amap-leaflet" style="width:100%;height:100%;"></div>
+        </div>
+
+        <!-- Stats en grille -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div>
+                <h3 style="font-size:13px;font-weight:700;margin:0 0 10px;">📊 Top pays</h3>
+                <div id="amap-countries" class="custom-scroll" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+                    <p style="font-size:12px;color:#9ca3af;">Chargement...</p>
+                </div>
+            </div>
+            <div>
+                <h3 style="font-size:13px;font-weight:700;margin:0 0 10px;">🌍 Par continent</h3>
+                <div id="amap-continents" style="display:flex;flex-direction:column;gap:6px;">
+                    <p style="font-size:12px;color:#9ca3af;">Chargement...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div><!-- end max-w -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ═══════════════════════════════════════════════════════════
+//  ADMIN DASHBOARD — JavaScript complet
+// ═══════════════════════════════════════════════════════════
+
+// ── TABS ──────────────────────────────────────────────────
+function aShowTab(id, btn) {
+    // Désactiver tous les panels et boutons
+    document.querySelectorAll('.atab-panel').forEach(function(p){
+        p.classList.remove('on');
+    });
+    document.querySelectorAll('.atab-btn').forEach(function(b){
+        b.classList.remove('on');
+    });
+    // Activer le panel et le bouton cliqués
+    var panel = document.getElementById('atab-' + id);
+    if (panel) panel.classList.add('on');
+    if (btn) btn.classList.add('on');
+    // Forcer Leaflet à recalculer sa taille si on ouvre l'onglet visiteurs
+    if (id === 'visitors' && _leafletMap) {
+        setTimeout(function(){ _leafletMap.invalidateSize(); }, 100);
+    }
+}
+
+// ── ACTION ADMIN GÉNÉRIQUE ─────────────────────────────────
+async function aAction(url, confirmMsg, method) {
+    if (confirmMsg && !confirm(confirmMsg)) return;
+    method = method || 'POST';
+    try {
+        var r = await fetch(url, { method: method, credentials: 'include' });
+        var data = {};
+        try { data = await r.json(); } catch(e) {}
+        if (r.ok) {
+            showNotification(data.message || '✅ Action effectuée', 'success');
+            setTimeout(function(){ location.reload(); }, 1000);
+        } else if (r.status === 401) {
+            showNotification('Session expirée — reconnexion...', 'error');
+            setTimeout(function(){ window.location.href = '/admin'; }, 1500);
+        } else {
+            showNotification(data.error || 'Erreur (' + r.status + ')', 'error');
+        }
+    } catch(e) {
+        showNotification('Erreur réseau: ' + e.message, 'error');
+    }
+}
+
+// ── BLOQUER IP ─────────────────────────────────────────────
+async function aBlockIP() {
+    var ip = document.getElementById('aip-addr').value.trim();
+    var reason = document.getElementById('aip-reason').value.trim() || 'Raison non spécifiée';
+    var perm = document.getElementById('aip-perm').checked;
+    if (!ip) { showNotification('Entrez une adresse IP', 'error'); return; }
+    var fd = new FormData();
+    fd.append('ip_address', ip);
+    fd.append('reason', reason);
+    fd.append('permanent', perm ? 'true' : 'false');
+    try {
+        var r = await fetch('/api/admin/ips/block', { method:'POST', body:fd, credentials:'include' });
+        var d = await r.json();
+        if (r.ok && d.success) {
+            showNotification('IP bloquée ✅', 'success');
+            document.getElementById('aip-addr').value = '';
+            document.getElementById('aip-reason').value = '';
+            setTimeout(function(){ location.reload(); }, 800);
+        } else {
+            showNotification(d.error || 'Erreur', 'error');
+        }
+    } catch(e) { showNotification('Erreur réseau', 'error'); }
+}
+
+// ── FEEDBACK : MARQUER LU ──────────────────────────────────
+async function aMarkFbRead(id) {
+    try {
+        var r = await fetch('/api/admin/feedback/' + id + '/read', { method:'POST', credentials:'include' });
+        if (r.ok) {
+            var row = document.getElementById('fbr-' + id);
+            if (row) row.style.background = '';
+            showNotification('Marqué comme lu ✓', 'success');
+            // Retirer le bouton "Lu"
+            var btn = row ? row.querySelector('button[onclick*="aMarkFbRead"]') : null;
+            if (btn) btn.remove();
+        }
+    } catch(e) { showNotification('Erreur réseau', 'error'); }
+}
+
+// ── FEEDBACK : SUPPRIMER ───────────────────────────────────
+async function aDelFb(id) {
+    if (!confirm('Supprimer cet avis définitivement ?')) return;
+    try {
+        var r = await fetch('/api/admin/feedback/' + id, { method:'DELETE', credentials:'include' });
+        if (r.ok) {
+            var row = document.getElementById('fbr-' + id);
+            if (row) row.remove();
+            showNotification('Avis supprimé', 'success');
+        }
+    } catch(e) { showNotification('Erreur réseau', 'error'); }
+}
+
+// ── ANNONCES : CRÉER ──────────────────────────────────────
+async function aCreateAnn() {
+    var title   = document.getElementById('ann-title').value.trim();
+    var message = document.getElementById('ann-message').value.trim();
+    var type    = document.getElementById('ann-type').value;
+    var expires = parseInt(document.getElementById('ann-expires').value) || 0;
+    var fbEl    = document.getElementById('ann-feedback');
+
+    fbEl.style.display = 'none';
+
+    if (!title)   { _annFb('Le titre est obligatoire', false); return; }
+    if (!message || message.length < 5) { _annFb('Le message est obligatoire (min 5 caractères)', false); return; }
+
+    var btn = document.getElementById('ann-submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publication...';
+
+    var fd = new FormData();
+    fd.append('title', title);
+    fd.append('message', message);
+    fd.append('type', type);
+    fd.append('expires_hours', expires);
+
+    try {
+        var r = await fetch('/api/admin/announcements/create', { method:'POST', body:fd, credentials:'include' });
+        var d = await r.json();
+        if (r.ok && d.success) {
+            _annFb('✅ Annonce publiée ! Visible par tous les utilisateurs dans la page Événements.', true);
+            document.getElementById('ann-title').value   = '';
+            document.getElementById('ann-message').value = '';
+            document.getElementById('ann-expires').value = '0';
+            setTimeout(function(){ location.reload(); }, 1500);
+        } else {
+            _annFb(d.error || 'Erreur lors de la publication', false);
+        }
+    } catch(e) {
+        _annFb('Erreur réseau: ' + e.message, false);
+    }
+    btn.disabled = false;
+    btn.innerHTML = '📢 Publier l\'annonce';
+}
+
+function _annFb(msg, ok) {
+    var el = document.getElementById('ann-feedback');
+    el.textContent = msg;
+    el.style.background = ok ? '#dcfce7' : '#fee2e2';
+    el.style.color = ok ? '#16a34a' : '#dc2626';
+    el.style.border = '1px solid ' + (ok ? '#bbf7d0' : '#fecaca');
+    el.style.display = 'block';
+}
+
+// ── ANNONCES : TOGGLE ─────────────────────────────────────
+async function aToggleAnn(id) {
+    try {
+        var r = await fetch('/api/admin/announcements/' + id + '/toggle', { method:'POST', credentials:'include' });
+        if (r.ok) { showNotification('Statut mis à jour', 'success'); setTimeout(function(){ location.reload(); }, 600); }
+        else { showNotification('Erreur', 'error'); }
+    } catch(e) { showNotification('Erreur réseau', 'error'); }
+}
+
+// ── ANNONCES : SUPPRIMER ──────────────────────────────────
+async function aDelAnn(id) {
+    if (!confirm('Supprimer cette annonce définitivement ?')) return;
+    try {
+        var r = await fetch('/api/admin/announcements/' + id, { method:'DELETE', credentials:'include' });
+        if (r.ok) {
+            var row = document.getElementById('annr-' + id);
+            if (row) row.remove();
+            showNotification('Annonce supprimée', 'success');
+        }
+    } catch(e) { showNotification('Erreur réseau', 'error'); }
+}
+
+// ── GRAPHIQUE HISTORIQUE ──────────────────────────────────
+var _ahChart = null;
+var _ahPeriod = 'week';
+
+async function aLoadHistory(period, btn) {
+    _ahPeriod = period;
+    // Mettre à jour boutons
+    ['week','month','year'].forEach(function(k){
+        var b = document.getElementById('ahb-' + k);
+        if (!b) return;
+        if (k === period) {
+            b.style.background = '#dc2626'; b.style.color = '#fff';
+        } else {
+            b.style.background = '#f3f4f6'; b.style.color = '#374151';
+        }
+    });
+
+    var loading = document.getElementById('ah-loading');
+    if (loading) loading.style.display = 'flex';
+
+    try {
+        var r = await fetch('/api/admin/stats/history?period=' + period, { credentials:'include' });
+        if (!r.ok) {
+            if (loading) loading.textContent = 'Erreur chargement';
+            return;
+        }
+        var data = await r.json();
+
+        // KPIs
+        var ku = document.getElementById('ahk-u');
+        var kv = document.getElementById('ahk-v');
+        var kp = document.getElementById('ahk-p');
+        if (ku) ku.textContent = (data.total_unique || 0).toLocaleString('fr-FR');
+        if (kv) kv.textContent = (data.total_views  || 0).toLocaleString('fr-FR');
+        if (kp) kp.textContent = (data.max_peak     || 0).toLocaleString('fr-FR');
+
+        // Chart
+        var ctx = document.getElementById('ah-chart');
+        if (!ctx) return;
+
+        if (_ahChart) { _ahChart.destroy(); _ahChart = null; }
+
+        var isDark = document.documentElement.classList.contains('dark');
+        var gc = isDark ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.05)';
+        var tc = isDark ? '#9ca3af' : '#6b7280';
+
+        _ahChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.days.map(function(d){ return d.label; }),
+                datasets: [
+                    {
+                        label: 'Visiteurs uniques',
+                        data: data.days.map(function(d){ return d.unique_users; }),
+                        backgroundColor: 'rgba(220,38,38,.7)',
+                        borderColor: '#dc2626',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        order: 2,
+                    },
+                    {
+                        label: 'Pic simultané',
+                        data: data.days.map(function(d){ return d.peak_active; }),
+                        type: 'line',
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34,197,94,.12)',
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        fill: true,
+                        tension: 0.4,
+                        order: 1,
+                        yAxisID: 'yPeak',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode:'index', intersect:false },
+                plugins: {
+                    legend: { labels: { color:tc, font:{ size:11 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(c){ return ' '+c.dataset.label+': '+c.parsed.y.toLocaleString('fr-FR'); }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid:{color:gc}, ticks:{color:tc,font:{size:10},maxRotation:45,autoSkip:true,maxTicksLimit:14} },
+                    y: { grid:{color:gc}, ticks:{color:tc,font:{size:10}}, beginAtZero:true },
+                    yPeak: { position:'right', grid:{drawOnChartArea:false}, ticks:{color:'#22c55e',font:{size:10}}, beginAtZero:true }
+                }
+            }
+        });
+
+        if (loading) loading.style.display = 'none';
+    } catch(e) {
+        if (loading) { loading.style.display='flex'; loading.textContent='Erreur: '+e.message; }
+    }
+}
+
+// ── WEBSOCKET TEMPS RÉEL ──────────────────────────────────
+var _aws = null;
+var _awsRetries = 0;
+var _sparkH = new Array(20).fill(0);
+
+function aConnectWS() {
+    var proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    var badge = document.getElementById('aws-badge');
+    try {
+        _aws = new WebSocket(proto + '://' + location.host + '/ws/admin/live');
+
+        _aws.onopen = function(){
+            _awsRetries = 0;
+            if (badge) { badge.textContent = '⚡ En direct'; badge.style.background = '#052e16'; badge.style.color = '#4ade80'; }
+        };
+
+        _aws.onmessage = function(evt){
+            try {
+                var data = JSON.parse(evt.data);
+                if (data.type === 'stats' || data.active_users !== undefined) {
+                    _aUpdateLive(data);
+                }
+            } catch(e) {}
+        };
+
+        _aws.onclose = function(){
+            if (badge) { badge.textContent = '🔄 Reconnexion...'; badge.style.background = '#422006'; badge.style.color = '#fde68a'; }
+            _awsRetries++;
+            setTimeout(aConnectWS, Math.min(30000, 2000 * _awsRetries));
+        };
+
+        _aws.onerror = function(){
+            if (badge) { badge.textContent = '❌ Déconnecté'; badge.style.background = '#450a0a'; badge.style.color = '#fca5a5'; }
+        };
+
+        // Ping toutes les 20s pour garder la connexion
+        setInterval(function(){
+            if (_aws && _aws.readyState === WebSocket.OPEN) _aws.send('ping');
+        }, 20000);
+
+    } catch(e) {
+        setTimeout(aConnectWS, 5000);
+    }
+}
+
+function _aUpdateLive(data) {
+    // Compteur
+    var cnt = document.getElementById('aws-count');
+    if (cnt) {
+        var prev = parseInt(cnt.textContent) || 0;
+        var cur = data.active_users || 0;
+        cnt.textContent = cur;
+        cnt.style.color = cur > prev ? '#4ade80' : cur < prev ? '#f87171' : '#4ade80';
+    }
+
+    // Sparkline
+    _sparkH.push(data.active_users || 0);
+    if (_sparkH.length > 20) _sparkH.shift();
+    var spark = document.getElementById('asp-bars');
+    if (spark) {
+        var max = Math.max.apply(null, _sparkH.concat([1]));
+        spark.innerHTML = _sparkH.map(function(v){
+            var pct = Math.max(4, Math.round(v / max * 100));
+            var col = v === 0 ? '#1e293b' : '#4ade80';
+            return '<div style="flex:1;background:'+col+';height:'+pct+'%;border-radius:2px 2px 0 0;min-width:4px;transition:height .4s ease;" title="'+v+'"></div>';
+        }).join('');
+    }
+
+    // Pages
+    var pEl = document.getElementById('aws-pages');
+    if (pEl && data.top_pages) {
+        if (!data.top_pages.length) {
+            pEl.innerHTML = '<span style="color:#475569;font-size:12px;">Aucune activité</span>';
+        } else {
+            var mx = Math.max.apply(null, data.top_pages.map(function(p){return p.count;}));
+            pEl.innerHTML = data.top_pages.map(function(p){
+                var pct = Math.round(p.count / mx * 100);
+                var lbl = (p.page || '/').length > 22 ? (p.page||'/').slice(0,21)+'…' : (p.page||'/');
+                return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">'
+                    +'<div style="color:#94a3b8;font-size:11px;font-family:monospace;width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+p.page+'">'+lbl+'</div>'
+                    +'<div style="flex:1;background:#1e293b;border-radius:2px;height:4px;">'
+                    +'<div style="background:#4ade80;height:4px;border-radius:2px;width:'+pct+'%;transition:width .5s;"></div>'
+                    +'</div>'
+                    +'<div style="color:#4ade80;font-size:11px;font-weight:700;width:16px;text-align:right;">'+p.count+'</div>'
+                    +'</div>';
+            }).join('');
+        }
+    }
+
+    // Timestamp
+    var tsEl = document.getElementById('aws-ts');
+    if (tsEl) tsEl.textContent = new Date().toLocaleTimeString('fr-FR');
+}
+
+// ── REFRESH STATS ─────────────────────────────────────────
+async function aRefreshStats() {
+    try {
+        var r = await fetch('/api/admin/stats/live', { credentials:'include' });
+        if (!r.ok) return;
+        var d = await r.json();
+        var el;
+        el=document.getElementById('ast-streams'); if(el) el.textContent=d.live_streams!==undefined?d.live_streams:el.textContent;
+        el=document.getElementById('ast-live'); if(el && d.live_streams!==undefined) el.textContent=d.live_streams+' en direct';
+        el=document.getElementById('ast-visitors'); if(el && d.total_visitors!==undefined) el.textContent=d.total_visitors;
+        // DB status
+        var bar=document.getElementById('adb-bar');
+        var msg=document.getElementById('adb-msg');
+        if (d.db_status && d.db_status !== 'ok') {
+            if(bar) bar.style.display='flex';
+            if(msg) msg.textContent='PostgreSQL: '+d.db_status;
+        } else {
+            if(bar) bar.style.display='none';
+        }
+        // Update live card si WS déconnecté
+        if (!_aws || _aws.readyState !== WebSocket.OPEN) {
+            _aUpdateLive(d);
+        }
+    } catch(e) {}
+}
+
+// ── CARTE DU MONDE (Leaflet + OpenStreetMap) ───────────────
+var _mapLoaded = false;
+var _leafletMap = null;
+var _leafletMarkers = [];
+
+function aLoadMap(force) {
+    if (_mapLoaded && !force) return;
+    _mapLoaded = true;
+
+    var loading = document.getElementById('amap-loading');
+    if (loading) loading.style.display = 'flex';
+
+    fetch('/api/admin/locations', { credentials:'include' })
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            var tot = document.getElementById('amap-total');
+            if (tot) tot.textContent = data.total + ' utilisateurs géolocalisés';
+
+            _renderLeafletMap(data);
+            _renderCountries(data.countries);
+            _renderContinents(data.countries);
+
+            if (loading) loading.style.display = 'none';
+        })
+        .catch(function(e){
+            if (loading) loading.innerHTML = '<p style="color:#dc2626;font-size:13px;z-index:1001;position:relative;">Erreur: '+e.message+'</p>';
+        });
+}
+
+function _renderLeafletMap(data) {
+    var container = document.getElementById('amap-leaflet');
+    if (!container || typeof L === 'undefined') {
+        setTimeout(function(){ _renderLeafletMap(data); }, 500);
+        return;
+    }
+
+    if (_leafletMap) { _leafletMap.remove(); _leafletMap = null; }
+    _leafletMarkers = [];
+
+    var isDark = document.documentElement.classList.contains('dark');
+
+    _leafletMap = L.map('amap-leaflet', {
+        center: [20, 10],
+        zoom: 2,
+        minZoom: 1,
+        maxZoom: 12,
+        zoomControl: true,
+        attributionControl: true
+    });
+
+    var tileUrl = isDark
+        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+    L.tileLayer(tileUrl, {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd', maxZoom: 19
+    }).addTo(_leafletMap);
+
+    // ── Cercles agrégés par pays (visibles de loin) ──
+    var max = Math.max.apply(null, data.countries.map(function(c){ return c.count; })) || 1;
+    data.countries.forEach(function(c){
+        if (!c.lat || !c.lng) return;
+        var r = Math.max(14, Math.min(52, Math.sqrt(c.count / max) * 52));
+        var circle = L.circleMarker([c.lat, c.lng], {
+            radius: r,
+            fillColor: '#dc2626',
+            color: '#fff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.65
+        }).addTo(_leafletMap);
+        var flag = c.country_code ? '<img src="https://flagcdn.com/w20/'+c.country_code.toLowerCase()+'.png" style="width:16px;height:11px;object-fit:cover;border-radius:2px;vertical-align:middle;margin-right:5px;" onerror="this.style.display=\'none\'">' : '';
+        circle.bindPopup(
+            '<div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px;">'
+            + flag + (c.country || 'Inconnu') + '</div>'
+            + '<div style="font-size:12px;color:#6b7280;margin-top:3px;">'
+            + '<b>' + c.count + '</b> visiteur' + (c.count > 1 ? 's' : '')
+            + (c.cities && c.cities.length ? '<br><span style="font-size:11px;">'+c.cities.slice(0,3).join(', ')+'</span>' : '')
+            + '</div>'
+        );
+        _leafletMarkers.push(circle);
+    });
+
+    // ── Points individuels précis (visibles en zoomant) ──
+    if (data.raw_points && data.raw_points.length) {
+        var pointLayer = L.layerGroup();
+        data.raw_points.forEach(function(p){
+            if (!p.lat || !p.lng) return;
+            var dot = L.circleMarker([p.lat, p.lng], {
+                radius: 5,
+                fillColor: '#f97316',
+                color: '#fff',
+                weight: 1.5,
+                opacity: 1,
+                fillOpacity: 0.9
+            });
+            if (p.city || p.country) {
+                dot.bindPopup('<div style="font-size:12px;font-weight:600;">'+(p.city||'')+(p.city&&p.country?', ':'')+(p.country||'')+'</div>');
+            }
+            pointLayer.addLayer(dot);
+            _leafletMarkers.push(dot);
+        });
+
+        // N'afficher les points individuels qu'à partir du zoom 4
+        _leafletMap.on('zoomend', function(){
+            if (_leafletMap.getZoom() >= 4) {
+                if (!_leafletMap.hasLayer(pointLayer)) pointLayer.addTo(_leafletMap);
+            } else {
+                if (_leafletMap.hasLayer(pointLayer)) _leafletMap.removeLayer(pointLayer);
+            }
+        });
+    }
+
+    setTimeout(function(){ if (_leafletMap) _leafletMap.invalidateSize(); }, 200);
+}
+
+function _ll2xy(lat, lng, W, H) {
+    return { x: (lng + 180) / 360 * W, y: (90 - lat) / 180 * H };
+}
+
+function _renderCountries(countries) {
+    var el = document.getElementById('amap-countries');
+    if (!el) return;
+    var sorted = countries.slice().sort(function(a,b){return b.count-a.count;});
+    var max = sorted.length ? sorted[0].count : 1;
+    el.innerHTML = sorted.slice(0,15).map(function(c){
+        var pct = Math.round(c.count / max * 100);
+        var flag = c.country_code ? '<img src="https://flagcdn.com/w20/'+c.country_code.toLowerCase()+'.png" style="width:18px;height:12px;object-fit:cover;border-radius:2px;flex-shrink:0;" onerror="this.style.display=\'none\'">' : '';
+        return '<div style="display:flex;align-items:center;gap:6px;">'
+            + flag
+            + '<div style="font-size:12px;font-weight:600;width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (c.country||'Inconnu') + '</div>'
+            + '<div style="flex:1;background:#f3f4f6;border-radius:2px;height:6px;">'
+            + '<div style="background:#dc2626;height:6px;border-radius:2px;width:'+pct+'%;transition:width .5s;"></div>'
+            + '</div>'
+            + '<div style="font-size:11px;font-weight:800;color:#374151;width:20px;text-align:right;">'+c.count+'</div>'
+            + '</div>';
+    }).join('');
+}
+
+function _renderContinents(countries) {
+    var el = document.getElementById('amap-continents');
+    if (!el) return;
+    var names = { AF:'🌍 Afrique', EU:'🌍 Europe', AS:'🌏 Asie', NA:'🌎 Am. Nord', SA:'🌎 Am. Sud', OC:'🌏 Océanie', ME:'🕌 M-Orient', INT:'🌐 International' };
+    var byCont = {};
+    countries.forEach(function(c){
+        var k = c.continent || 'INT';
+        byCont[k] = (byCont[k]||0) + c.count;
+    });
+    var total = Object.values(byCont).reduce(function(a,b){return a+b;},0) || 1;
+    var sorted = Object.entries(byCont).sort(function(a,b){return b[1]-a[1];});
+    el.innerHTML = sorted.map(function(e){
+        var pct = Math.round(e[1]/total*100);
+        var name = names[e[0]] || e[0];
+        return '<div style="display:flex;align-items:center;gap:6px;">'
+            + '<div style="font-size:12px;width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+name+'</div>'
+            + '<div style="flex:1;background:#f3f4f6;border-radius:2px;height:6px;">'
+            + '<div style="background:#2563eb;height:6px;border-radius:2px;width:'+pct+'%;transition:width .5s;"></div>'
+            + '</div>'
+            + '<div style="font-size:11px;font-weight:800;color:#374151;width:50px;text-align:right;">'+e[1]+' ('+pct+'%)</div>'
+            + '</div>';
+    }).join('');
+}
+
+// ── INITIALISATION ────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function(){
+    aConnectWS();
+    aRefreshStats();
+    setInterval(aRefreshStats, 30000);
+    aLoadHistory('week', document.getElementById('ahb-week'));
+    // Charger la carte automatiquement
+    aLoadMap(false);
+});
+</script>
+{% endblock %}

@@ -1,139 +1,119 @@
 {% extends "base.html" %}
-
 {% block title %}Recherche{% if query %} : {{ query }}{% endif %} - {{ app_name }}{% endblock %}
-
 {% block content %}
-<div class="max-w-6xl mx-auto">
-    <h1 class="text-3xl font-bold mb-8">🔍 Recherche</h1>
+<div style="max-width:960px;margin:0 auto;">
+    <h1 style="font-size:1.6rem;font-weight:900;margin:0 0 20px;">🔍 Recherche</h1>
 
-    <form class="mb-10">
-        <div class="flex gap-2">
-            <input type="text" name="q" value="{{ query }}" autofocus
+    <!-- Barre de recherche -->
+    <form method="GET" action="/search" style="margin-bottom:32px;">
+        <div style="display:flex;gap:10px;">
+            <input type="text" name="q" value="{{ query or '' }}" autofocus
                    placeholder="Rechercher une chaîne, un live, une catégorie..."
-                   class="flex-1 px-5 py-3.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-red-500 text-lg">
-            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3.5 rounded-xl transition shadow font-medium">
-                <i class="fas fa-search mr-2"></i> Chercher
+                   style="flex:1;border:2px solid #e5e7eb;border-radius:14px;padding:13px 20px;font-size:15px;outline:none;background:inherit;color:inherit;transition:border .15s;"
+                   onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#e5e7eb'">
+            <button type="submit"
+                style="background:#dc2626;color:#fff;border:none;padding:13px 24px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                <i class="fas fa-search"></i> Chercher
             </button>
         </div>
     </form>
 
     {% if query %}
-        {% set total = external_results|length + iptv_results|length + user_results|length %}
-        <p class="text-gray-500 dark:text-gray-400 mb-6">
-            {{ total }} résultat{% if total > 1 %}s{% endif %} pour « <strong>{{ query }}</strong> »
-        </p>
+    {% set total = external_results|length + iptv_results|length + user_results|length %}
+    <p style="font-size:14px;color:#6b7280;margin-bottom:24px;">
+        <strong>{{ total }}</strong> résultat{% if total > 1 %}s{% endif %} pour « <strong>{{ query }}</strong> »
+    </p>
 
-        <!-- Résultats des streams utilisateur -->
-        {% if user_results %}
-        <section class="mb-10">
-            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-                <span class="w-7 h-7 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center text-sm">🔴</span>
-                Lives en direct ({{ user_results|length }})
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {% for stream in user_results %}
-                <a href="/watch/user/{{ stream.id }}" class="stream-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow border border-gray-100 dark:border-gray-700">
-                    <div class="relative pb-9/16 bg-gray-200 dark:bg-gray-700">
-                        {% if stream.thumbnail %}
-                        <img src="{{ stream.thumbnail }}" class="absolute inset-0 w-full h-full object-cover">
-                        {% else %}
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <i class="fas fa-user text-3xl text-gray-400"></i>
-                        </div>
-                        {% endif %}
-                        <span class="absolute top-2 left-2 bg-red-600 text-white text-xs px-2 py-0.5 rounded-full live-badge">🔴 LIVE</span>
-                    </div>
-                    <div class="p-3">
-                        <h3 class="font-semibold truncate">{{ stream.title }}</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">
-                            <i class="fas fa-eye mr-1"></i>{{ stream.viewer_count }} spectateurs
-                        </p>
-                    </div>
-                </a>
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
+    {% if total == 0 %}
+    <div style="text-align:center;padding:48px 20px;">
+        <div style="font-size:3.5rem;margin-bottom:16px;">🔍</div>
+        <h2 style="font-size:1.2rem;font-weight:700;margin:0 0 8px;">Aucun résultat trouvé</h2>
+        <p style="color:#6b7280;font-size:14px;margin:0 0 20px;">Essayez avec d'autres mots-clés</p>
+        <a href="/" style="background:#dc2626;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700;">Accueil</a>
+    </div>
+    {% endif %}
 
-        <!-- Résultats IPTV -->
-        {% if iptv_results %}
-        <section class="mb-10">
-            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-                <span class="w-7 h-7 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center text-sm">🌍</span>
-                Chaînes IPTV ({{ iptv_results|length }})
-            </h2>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-                {% for channel in iptv_results %}
-                <a href="/watch/iptv/{{ channel.id }}" class="stream-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow border border-gray-100 dark:border-gray-700">
-                    <div class="relative h-16 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                        {% if channel.logo %}
-                        <img src="{{ channel.logo }}" class="h-full w-full object-contain p-2" loading="lazy">
-                        {% else %}
-                        <i class="fas fa-tv text-2xl text-gray-400"></i>
-                        {% endif %}
-                        {% if channel.stream_type == 'youtube' %}
-                        <span class="absolute top-1 right-1 bg-red-600 text-white text-xs px-1 rounded">▶️</span>
-                        {% endif %}
-                    </div>
-                    <div class="p-2">
-                        <h3 class="font-medium text-xs truncate">{{ channel.name }}</h3>
-                        <p class="text-xs text-gray-400">{{ channel.country }}</p>
-                    </div>
-                </a>
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
-
-        <!-- Résultats externes -->
-        {% if external_results %}
-        <section class="mb-10">
-            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-                <span class="w-7 h-7 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center text-sm">📡</span>
-                Chaînes TV & Radio ({{ external_results|length }})
-            </h2>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-                {% for stream in external_results %}
-                <a href="/watch/external/{{ stream.id }}" class="stream-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow border border-gray-100 dark:border-gray-700">
-                    <div class="relative h-16 bg-gray-50 dark:bg-gray-700 flex items-center justify-center">
-                        {% if stream.logo %}
-                        <img src="{{ stream.logo }}" class="h-full w-full object-contain p-2" loading="lazy">
-                        {% else %}
-                        <i class="fas fa-tv text-2xl text-gray-400"></i>
-                        {% endif %}
-                    </div>
-                    <div class="p-2">
-                        <h3 class="font-medium text-xs truncate">{{ stream.title }}</h3>
-                        <p class="text-xs text-gray-400">{{ stream.country }} · {{ stream.quality }}</p>
-                    </div>
-                </a>
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
-
-        <!-- Aucun résultat -->
-        {% if total == 0 %}
-        <div class="text-center py-20">
-            <div class="text-7xl mb-4">🔍</div>
-            <h3 class="text-xl font-bold text-gray-500 dark:text-gray-400 mb-2">Aucun résultat trouvé</h3>
-            <p class="text-gray-400">Essayez un autre terme de recherche</p>
+    <!-- Lives -->
+    {% if user_results %}
+    <section style="margin-bottom:32px;">
+        <h2 style="font-size:1rem;font-weight:800;margin:0 0 14px;display:flex;align-items:center;gap:8px;">
+            <span style="width:24px;height:24px;background:#fee2e2;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;">🔴</span>
+            Lives en direct ({{ user_results|length }})
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">
+            {% for s in user_results %}
+            <a href="/watch/user/{{ s.id }}" class="stream-card" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+                <style>html.dark a.stream-card{background:#1f2937;border-color:#374151;}</style>
+                <div style="height:120px;background:#1f2937;position:relative;display:flex;align-items:center;justify-content:center;">
+                    {% if s.thumbnail %}<img src="{{ s.thumbnail }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">{% endif %}
+                    <div style="position:absolute;top:6px;left:6px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;" class="live-badge">🔴 LIVE</div>
+                    {% if not s.thumbnail %}<i class="fas fa-video" style="font-size:2rem;color:rgba(255,255,255,.2);"></i>{% endif %}
+                </div>
+                <div style="padding:10px;">
+                    <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:3px;">{{ s.title }}</div>
+                    <div style="font-size:11px;color:#9ca3af;">{{ s.category }}</div>
+                </div>
+            </a>
+            {% endfor %}
         </div>
-        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- Flux externes -->
+    {% if external_results %}
+    <section style="margin-bottom:32px;">
+        <h2 style="font-size:1rem;font-weight:800;margin:0 0 14px;display:flex;align-items:center;gap:8px;">
+            <span style="width:24px;height:24px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;">📡</span>
+            Chaînes & Médias ({{ external_results|length }})
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;">
+            {% for s in external_results %}
+            <a href="/watch/external/{{ s.id }}" class="stream-card" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+                <div style="height:90px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;">
+                    {% if s.logo %}<img src="{{ s.logo }}" style="max-width:100%;max-height:75px;object-fit:contain;padding:8px;" loading="lazy" onerror="this.style.display='none'">
+                    {% else %}<i class="fas fa-tv" style="font-size:1.8rem;color:#d1d5db;"></i>{% endif %}
+                </div>
+                <div style="padding:8px 10px;">
+                    <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px;">{{ s.title }}</div>
+                    <div style="font-size:11px;color:#9ca3af;">{{ s.country or s.category }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- IPTV -->
+    {% if iptv_results %}
+    <section style="margin-bottom:32px;">
+        <h2 style="font-size:1rem;font-weight:800;margin:0 0 14px;display:flex;align-items:center;gap:8px;">
+            <span style="width:24px;height:24px;background:#dcfce7;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;">🌍</span>
+            Chaînes TV mondiales ({{ iptv_results|length }})
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;">
+            {% for ch in iptv_results %}
+            <a href="/watch/iptv/{{ ch.id }}" class="stream-card" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+                <div style="height:90px;background:#f3f4f6;position:relative;display:flex;align-items:center;justify-content:center;">
+                    {% if ch.logo %}<img src="{{ ch.logo }}" style="max-width:100%;max-height:75px;object-fit:contain;padding:8px;" loading="lazy" onerror="this.style.display='none'">
+                    {% else %}<i class="fas fa-tv" style="font-size:1.8rem;color:#d1d5db;"></i>{% endif %}
+                    <div style="position:absolute;top:4px;left:4px;background:#dc2626;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:99px;" class="live-badge">LIVE</div>
+                </div>
+                <div style="padding:8px 10px;">
+                    <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px;">{{ ch.name }}</div>
+                    <div style="font-size:11px;color:#9ca3af;">{{ ch.country }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
     {% else %}
-        <!-- Page de recherche vide -->
-        <div class="text-center py-20 text-gray-400">
-            <div class="text-7xl mb-4">🔍</div>
-            <p class="text-lg">Tapez un terme pour commencer la recherche</p>
-            <div class="mt-8 flex flex-wrap gap-2 justify-center">
-                <span class="bg-gray-200 dark:bg-gray-700 px-3 py-1.5 rounded-full text-sm">⚽ Sports</span>
-                <span class="bg-gray-200 dark:bg-gray-700 px-3 py-1.5 rounded-full text-sm">📰 News</span>
-                <span class="bg-gray-200 dark:bg-gray-700 px-3 py-1.5 rounded-full text-sm">🎬 Films</span>
-                <span class="bg-gray-200 dark:bg-gray-700 px-3 py-1.5 rounded-full text-sm">🎵 Musique</span>
-                <span class="bg-gray-200 dark:bg-gray-700 px-3 py-1.5 rounded-full text-sm">🌍 IPTV</span>
-                <span class="bg-gray-200 dark:bg-gray-700 px-3 py-1.5 rounded-full text-sm">▶️ YouTube</span>
-            </div>
-        </div>
+    <!-- Page par défaut sans query -->
+    <div style="text-align:center;padding:32px 20px;color:#9ca3af;">
+        <i class="fas fa-search" style="font-size:3rem;margin-bottom:16px;opacity:.4;"></i>
+        <p style="font-size:15px;">Tapez un mot-clé pour rechercher une chaîne, un live ou un programme</p>
+    </div>
     {% endif %}
 </div>
 {% endblock %}

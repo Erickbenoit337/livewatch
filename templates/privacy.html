@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Politique de confidentialité - {{ app_name }}{% endblock %}
+{% block content %}
+<div style="max-width:760px;margin:0 auto;">
+    <h1 style="font-size:1.6rem;font-weight:900;margin:0 0 8px;">🔒 Politique de confidentialité</h1>
+    <p style="color:#9ca3af;font-size:13px;margin:0 0 28px;">En vigueur depuis le {{ current_date }}</p>
+
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:20px;" class="privacy-card">
+        <style>html.dark .privacy-card{background:#1f2937;border-color:#374151;}</style>
+
+        <div style="background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px;">
+            <p style="font-size:13px;color:#166534;font-weight:700;margin:0;">✅ Résumé : Nous ne collectons aucune donnée personnelle identifiable. Aucun compte requis.</p>
+        </div>
+
+        <section>
+            <h2 style="font-size:14px;font-weight:800;margin:0 0 8px;">Données collectées automatiquement</h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0 0 8px;">Lors de votre visite, nous collectons automatiquement :</p>
+            <ul style="font-size:13px;color:#6b7280;line-height:1.9;margin:0;padding-left:18px;">
+                <li><strong>Adresse IP</strong> — utilisée uniquement pour la sécurité (blocage d'IPs abusives) et les statistiques géographiques agrégées</li>
+                <li><strong>Agent utilisateur</strong> — votre navigateur et système d'exploitation (pour statistiques uniquement)</li>
+                <li><strong>Pages visitées</strong> — statistiques d'audience agrégées et anonymisées</li>
+                <li><strong>Cookie de session</strong> — identifiant aléatoire unique pour mémoriser vos préférences (thème, langue, favoris)</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2 style="font-size:14px;font-weight:800;margin:0 0 8px;">Ce que nous ne faisons PAS</h2>
+            <ul style="font-size:13px;color:#6b7280;line-height:1.9;margin:0;padding-left:18px;">
+                <li>❌ Nous ne demandons pas de nom, email ou numéro de téléphone</li>
+                <li>❌ Nous ne vendons ni ne partageons vos données avec des tiers</li>
+                <li>❌ Nous ne diffusons pas de publicités ciblées</li>
+                <li>❌ Nous n'utilisons pas de traceurs tiers (Google Analytics, Facebook Pixel, etc.)</li>
+                <li>❌ Nous ne stockons pas vos mots de passe (aucun compte utilisateur)</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2 style="font-size:14px;font-weight:800;margin:0 0 8px;">Cookies</h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0 0 8px;">Nous utilisons un seul cookie :</p>
+            <div style="background:#f9fafb;border-radius:8px;padding:12px;font-size:12px;font-family:monospace;color:#374151;">
+                <strong>visitor_id</strong> — Cookie de session, durée 30 jours, HttpOnly, SameSite=Lax. Contient un UUID aléatoire (ex: a1b2c3d4-...). Aucune information personnelle.
+            </div>
+        </section>
+
+        <section>
+            <h2 style="font-size:14px;font-weight:800;margin:0 0 8px;">Vos droits</h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0 0 8px;">Vous pouvez à tout moment :</p>
+            <ul style="font-size:13px;color:#6b7280;line-height:1.9;margin:0;padding-left:18px;">
+                <li>Supprimer le cookie visitor_id via votre navigateur</li>
+                <li>Effacer toutes vos données locales depuis <a href="/settings" style="color:#dc2626;">Paramètres → Confidentialité</a></li>
+                <li>Demander la suppression de votre session via le formulaire de contact</li>
+            </ul>
+        </section>
+    </div>
+</div>
+{% endblock %}

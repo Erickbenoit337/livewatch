@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Page introuvable (404) - {{ app_name }}{% endblock %}
+{% block content %}
+<div style="min-height:65vh;display:flex;align-items:center;justify-content:center;text-align:center;">
+    <div style="max-width:480px;padding:20px;">
+        <div style="font-size:5rem;margin-bottom:16px;line-height:1;">📺</div>
+        <h1 style="font-size:4rem;font-weight:900;color:#e5e7eb;margin:0 0 8px;line-height:1;">404</h1>
+        <h2 style="font-size:1.4rem;font-weight:800;margin:0 0 10px;">Page introuvable</h2>
+        <p style="color:#6b7280;font-size:14px;margin:0 0 24px;line-height:1.6;">
+            La page que vous cherchez n'existe pas ou a été déplacée. Revenez à l'accueil pour trouver votre contenu préféré.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="/" style="background:#dc2626;color:#fff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;">
+                🏠 Retour à l'accueil
+            </a>
+            <a href="/search" style="background:#f3f4f6;border:1px solid #e5e7eb;color:inherit;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;">
+                🔍 Rechercher
+            </a>
+        </div>
+        <!-- Suggestions -->
+        <div style="margin-top:32px;padding-top:24px;border-top:1px solid #e5e7eb;">
+            <p style="font-size:13px;color:#9ca3af;margin:0 0 16px;">Peut-être cherchiez-vous :</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+                <a href="/?category=news" style="background:#dbeafe;color:#1d4ed8;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;text-decoration:none;">📰 News</a>
+                <a href="/?category=sports" style="background:#dcfce7;color:#16a34a;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;text-decoration:none;">⚽ Sports</a>
+                <a href="/?category=radio" style="background:#e0e7ff;color:#4338ca;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;text-decoration:none;">📻 Radio</a>
+                <a href="/events" style="background:#fef9c3;color:#a16207;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;text-decoration:none;">📅 Événements</a>
+                <a href="/go-live" style="background:#fee2e2;color:#dc2626;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;text-decoration:none;">🔴 Go Live</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

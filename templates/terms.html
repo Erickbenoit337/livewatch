@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Conditions d'utilisation - {{ app_name }}{% endblock %}
+{% block content %}
+<div style="max-width:760px;margin:0 auto;">
+    <h1 style="font-size:1.6rem;font-weight:900;margin:0 0 8px;">📋 Conditions d'utilisation</h1>
+    <p style="color:#9ca3af;font-size:13px;margin:0 0 28px;">Dernière mise à jour : {{ current_date }}</p>
+
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:24px;" class="terms-card">
+        <style>html.dark .terms-card{background:#1f2937;border-color:#374151;}</style>
+
+        <section>
+            <h2 style="font-size:15px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;">
+                <span style="width:24px;height:24px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;">1</span>
+                Acceptation des conditions
+            </h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0;">
+                En utilisant {{ app_name }}, vous acceptez les présentes conditions d'utilisation. Si vous n'êtes pas d'accord avec ces conditions, veuillez ne pas utiliser ce service. Ces conditions peuvent être modifiées à tout moment.
+            </p>
+        </section>
+
+        <section>
+            <h2 style="font-size:15px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;">
+                <span style="width:24px;height:24px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;">2</span>
+                Description du service
+            </h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0;">
+                {{ app_name }} est une plateforme de streaming en ligne permettant d'accéder à des chaînes de télévision, des flux radio, des lives YouTube et des diffusions en direct créées par les utilisateurs. Les flux sont fournis par des sources tierces et nous ne garantissons pas leur disponibilité permanente.
+            </p>
+        </section>
+
+        <section>
+            <h2 style="font-size:15px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;">
+                <span style="width:24px;height:24px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;">3</span>
+                Propriété intellectuelle
+            </h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0;">
+                Les flux diffusés sur la plateforme restent la propriété de leurs détenteurs respectifs. {{ app_name }} ne revendique aucun droit sur le contenu diffusé. Les sources de contenu proviennent de flux publics légalement accessibles. Tout signalement de violation de droits d'auteur sera traité dans les meilleurs délais.
+            </p>
+        </section>
+
+        <section>
+            <h2 style="font-size:15px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;">
+                <span style="width:24px;height:24px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;">4</span>
+                Utilisation acceptable
+            </h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0 0 8px;">Vous vous engagez à ne pas :</p>
+            <ul style="font-size:13px;color:#6b7280;line-height:2;margin:0;padding-left:20px;">
+                <li>Diffuser du contenu illégal, obscène, harcelant ou portant atteinte à des droits tiers</li>
+                <li>Utiliser le service à des fins commerciales sans autorisation</li>
+                <li>Tenter de perturber le fonctionnement de la plateforme</li>
+                <li>Automatiser les accès sans autorisation (bots, scrapers)</li>
+                <li>Usurper l'identité d'autres utilisateurs ou de l'équipe de la plateforme</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2 style="font-size:15px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;">
+                <span style="width:24px;height:24px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;">5</span>
+                Confidentialité et données
+            </h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0;">
+                {{ app_name }} ne collecte pas de données personnelles identifiables. Aucun compte n'est requis. Un identifiant anonyme de session est créé via un cookie pour mémoriser vos préférences. Votre adresse IP peut être utilisée à des fins de sécurité et de statistiques agrégées. Aucune donnée n'est revendue à des tiers.
+            </p>
+        </section>
+
+        <section>
+            <h2 style="font-size:15px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;">
+                <span style="width:24px;height:24px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;">6</span>
+                Limitation de responsabilité
+            </h2>
+            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0;">
+                {{ app_name }} est fourni "tel quel" sans garantie d'aucune sorte. Nous ne sommes pas responsables du contenu diffusé par les sources tierces, des interruptions de service, ou des dommages résultant de l'utilisation de la plateforme.
+            </p>
+        </section>
+
+        <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center;">
+            <p style="font-size:12px;color:#9ca3af;margin:0;">Des questions ? Contactez-nous via le formulaire d'avis ou par email.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

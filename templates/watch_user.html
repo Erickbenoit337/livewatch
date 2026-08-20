@@ -1,225 +1,255 @@
 {% extends "base.html" %}
-
-{% block title %}{{ stream.title }} - {{ app_name }}{% endblock %}
-
+{% block title %}{{ stream.title }} en direct - {{ app_name }}{% endblock %}
 {% block content %}
-<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-    <!-- Lecteur vidéo -->
-    <div class="lg:col-span-3 space-y-4">
-        <div class="bg-black rounded-2xl overflow-hidden shadow-2xl">
-            <div class="video-container">
-                <video id="video-player" class="video-js vjs-default-skin vjs-big-play-centered" controls autoplay playsinline preload="auto"></video>
-            </div>
-        </div>
+<div style="display:grid;grid-template-columns:1fr 340px;gap:20px;" id="wu-layout">
+<style>@media(max-width:960px){[id="wu-layout"]{grid-template-columns:1fr!important;}}</style>
 
-        <!-- Informations du stream -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow border border-gray-100 dark:border-gray-700">
-            <div class="flex items-start justify-between gap-4 flex-wrap mb-4">
-                <div>
-                    <h1 class="text-2xl font-bold">{{ stream.title }}</h1>
-                    {% if stream.description %}
-                    <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">{{ stream.description }}</p>
-                    {% endif %}
-                    <div class="flex flex-wrap gap-2 text-sm text-gray-500 mt-2">
-                        <span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
-                            <i class="fas fa-eye mr-1"></i><span id="viewer-count">{{ stream.viewer_count }}</span> spectateurs
-                        </span>
-                        <span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
-                            <i class="fas fa-tag mr-1"></i>{{ stream.category }}
-                        </span>
-                        <span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
-                            <i class="fas fa-heart text-red-400 mr-1"></i><span id="like-count">{{ stream.like_count }}</span> likes
-                        </span>
-                        <span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
-                            <i class="fas fa-calendar mr-1"></i>{{ stream.started_at.strftime('%H:%M') if stream.started_at else 'Maintenant' }}
-                        </span>
-                    </div>
-                    {% if stream.tags %}
-                    <div class="flex flex-wrap gap-1 mt-2">
-                        {% for tag in stream.tags.split(',') %}
-                        <span class="bg-red-100 dark:bg-red-900/20 text-red-600 text-xs px-2 py-0.5 rounded-full">{{ tag.strip() }}</span>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-                <span class="bg-red-600 text-white px-4 py-1.5 rounded-full text-sm font-semibold flex items-center gap-1 live-badge self-start">
-                    <i class="fas fa-circle text-xs"></i> EN DIRECT
-                </span>
-            </div>
-            <div class="flex gap-2 flex-wrap">
-                <button onclick="likeStream()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg transition flex items-center gap-2 shadow">
-                    <i class="fas fa-heart"></i> Liker
-                </button>
-                <button onclick="addToFavorites('{{ stream.id }}', 'user', event)" class="bg-yellow-400 hover:bg-yellow-500 text-white px-5 py-2 rounded-lg transition flex items-center gap-2 shadow">
-                    <i class="fas fa-star"></i> Favori
-                </button>
-                <button onclick="document.getElementById('report-modal').classList.remove('hidden')" class="bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 px-5 py-2 rounded-lg transition flex items-center gap-2">
-                    <i class="fas fa-flag"></i> Signaler
-                </button>
-            </div>
+<div>
+    <!-- Player -->
+    <div style="background:#000;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/9;margin-bottom:16px;">
+        {% if stream.stream_url %}
+        <video id="wu-video" controls autoplay playsinline style="width:100%;height:100%;"></video>
+        {% else %}
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.6);">
+            <i class="fas fa-satellite-dish" style="font-size:3rem;margin-bottom:12px;"></i>
+            <p style="font-size:14px;margin:0;">Stream en cours de démarrage...</p>
         </div>
+        {% endif %}
+        <!-- Live badge -->
+        {% if stream.is_live %}
+        <div style="position:absolute;top:12px;left:12px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;" class="live-badge">🔴 EN DIRECT</div>
+        {% endif %}
+        <!-- Viewer count -->
+        <div id="wu-viewers" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:4px 10px;border-radius:99px;">👁 {{ stream.viewer_count }} spectateurs</div>
     </div>
 
-    <!-- Chat -->
-    <div class="lg:col-span-1">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700 flex flex-col" style="height: calc(100vh - 6rem); position: sticky; top: 5rem;">
-            <div class="p-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-                <h3 class="font-bold flex items-center gap-2">
-                    <i class="fas fa-comments text-red-500"></i> Chat en direct
-                </h3>
-                <span class="text-xs bg-yellow-100 text-yellow-600 px-2 py-0.5 rounded-full" id="ws-status">Connexion...</span>
-            </div>
-            <div id="comments-list" class="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar">
-                <div class="text-center text-gray-400 py-8 text-sm">
-                    <i class="fas fa-comments text-3xl mb-2 block opacity-30"></i>
-                    Chargement des messages...
-                </div>
-            </div>
-            <div class="p-3 border-t border-gray-100 dark:border-gray-700">
-                <div class="flex gap-2">
-                    <input type="text" id="comment-input"
-                           placeholder="Votre message..."
-                           maxlength="{{ max_comment_length }}"
-                           class="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500">
-                    <button onclick="sendComment()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl transition">
-                        <i class="fas fa-paper-plane text-sm"></i>
-                    </button>
-                </div>
-                <p class="text-xs text-gray-400 mt-1.5">Limite : {{ comments_per_minute }} messages/minute</p>
-            </div>
+    <!-- Infos -->
+    <div style="margin-bottom:16px;">
+        <h1 style="font-size:1.4rem;font-weight:900;margin:0 0 8px;">{{ stream.title }}</h1>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:#6b7280;margin-bottom:10px;">
+            <span style="font-weight:700;color:#374151;">{{ stream.category }}</span>
+            {% if stream.is_live %}<span style="background:#fee2e2;color:#dc2626;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;" class="live-badge">🔴 LIVE</span>{% endif %}
+            <span>❤ {{ stream.like_count }}</span>
+            <span>👁 {{ stream.viewer_count }}</span>
         </div>
+        {% if stream.description %}<p style="font-size:14px;line-height:1.7;color:#374151;margin:0 0 12px;">{{ stream.description }}</p>{% endif %}
+        {% if stream.tags %}
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            {% for tag in stream.tags.split(',') if tag.strip() %}
+            <span style="background:#f3f4f6;color:#374151;padding:4px 12px;border-radius:99px;font-size:12px;">#{{ tag.strip() }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+        <button onclick="wuLike()" id="wu-like-btn"
+            style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;background:#fee2e2;color:#dc2626;border:none;cursor:pointer;font-size:14px;font-weight:700;">
+            ❤ <span id="wu-like-count">{{ stream.like_count }}</span> J'aime
+        </button>
+        <button onclick="addToFavorites('{{ stream.id }}','user',null)"
+            style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;background:#fef9c3;color:#a16207;border:none;cursor:pointer;font-size:14px;font-weight:700;">
+            ⭐ Favoris
+        </button>
+        <button onclick="wuShare()"
+            style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;background:#dbeafe;color:#1d4ed8;border:none;cursor:pointer;font-size:14px;font-weight:700;">
+            🔗 Partager
+        </button>
+        <button onclick="wuReport()"
+            style="padding:9px 18px;border-radius:10px;background:#f3f4f6;border:none;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+            🚨 Signaler
+        </button>
+    </div>
+
+    <!-- Erreur lecteur -->
+    <div id="wu-err" style="display:none;background:#fee2e2;border:1px solid #fecaca;color:#dc2626;padding:14px 18px;border-radius:12px;font-size:13px;margin-bottom:14px;">
+        <strong>⚠️ Problème de lecture</strong><br>
+        <span id="wu-err-msg">Le flux ne répond pas.</span>
     </div>
 </div>
 
-<!-- Modal de signalement -->
-<div id="report-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
-        <h3 class="text-xl font-bold mb-4">🚩 Signaler ce stream</h3>
-        <select id="report-reason" class="w-full px-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl mb-4 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500">
-            <option value="Contenu inapproprié">Contenu inapproprié</option>
-            <option value="Harcèlement">Harcèlement</option>
-            <option value="Violence">Violence</option>
-            <option value="Spam">Spam</option>
-            <option value="Droits d'auteur">Droits d'auteur</option>
-            <option value="Autre">Autre</option>
-        </select>
-        <div class="flex gap-2">
-            <button onclick="reportStream()" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl transition font-medium">Signaler</button>
-            <button onclick="document.getElementById('report-modal').classList.add('hidden')" class="flex-1 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 py-2.5 rounded-xl transition">Annuler</button>
+<!-- CHAT SIDEBAR -->
+<div>
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;" id="wu-chat-box">
+        <style>html.dark #wu-chat-box{background:#1f2937;border-color:#374151;}</style>
+        <div style="background:linear-gradient(to right,#dc2626,#f97316);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <strong style="color:#fff;font-size:13px;">💬 Chat en direct</strong>
+            <span id="wu-online" style="color:rgba(255,255,255,.8);font-size:12px;">• 0 en ligne</span>
+        </div>
+
+        <!-- Messages -->
+        <div id="wu-messages" class="custom-scroll"
+             style="flex:1;overflow-y:auto;padding:10px;height:380px;display:flex;flex-direction:column;gap:6px;">
+            <div style="text-align:center;padding:20px 0;color:#9ca3af;font-size:12px;">
+                <i class="fas fa-comments" style="font-size:1.5rem;margin-bottom:8px;display:block;"></i>
+                Rejoignez la conversation !
+            </div>
+        </div>
+
+        <!-- Saisie -->
+        <div style="padding:10px;border-top:1px solid #e5e7eb;display:flex;gap:8px;flex-shrink:0;">
+            <input id="wu-chat-input" type="text" maxlength="500" placeholder="Votre message..."
+                   style="flex:1;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;background:inherit;color:inherit;"
+                   onkeydown="if(event.key==='Enter')wuSendMsg()"
+                   onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'">
+            <button onclick="wuSendMsg()"
+                style="background:#dc2626;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;flex-shrink:0;">
+                Envoyer
+            </button>
         </div>
     </div>
 </div>
+</div>
 
-<!-- Scripts -->
 <script>
-(function() {
-    var streamUrl = '{{ stream.stream_url|e }}';
-    var streamId  = '{{ stream.id }}';
-    var player;
+(function(){
+    var _streamId  = '{{ stream.id }}';
+    var _streamUrl = '{{ stream.stream_url or "" }}';
+    var _isLive    = {{ 'true' if stream.is_live else 'false' }};
+    var _hls = null;
+    var _ws  = null;
+    var _wsRetries = 0;
+    var _username = 'Invité_' + Math.floor(Math.random()*9000+1000);
 
-    // ── Lecteur vidéo ────────────────────────────────────────
-    function initPlayer() {
-        player = videojs('video-player', {
-            controls: true, autoplay: true, preload: 'auto', fluid: true,
-            html5: { hls: { enableLowInitialPlaylist: true, smoothQualityChange: true, overrideNative: true } }
-        });
-        if (streamUrl) {
-            player.src({ src: streamUrl, type: 'application/x-mpegURL' });
+    // ── Lecteur ──────────────────────────────────────────────
+    function wuInitPlayer(){
+        if (!_streamUrl || !_isLive) return;
+        var v = document.getElementById('wu-video');
+        if (!v) return;
+        if (window.Hls && Hls.isSupported()){
+            _hls = new Hls({ enableWorker:true, lowLatencyMode:true });
+            _hls.loadSource(_streamUrl);
+            _hls.attachMedia(v);
+            _hls.on(Hls.Events.MANIFEST_PARSED, function(){ v.play().catch(function(){}); });
+            _hls.on(Hls.Events.ERROR, function(e,d){
+                if(d.fatal){ document.getElementById('wu-err').style.display='block'; }
+            });
+        } else if (v.canPlayType('application/vnd.apple.mpegurl')){
+            v.src = _streamUrl; v.play().catch(function(){});
+        } else {
+            v.src = _streamUrl;
+            v.addEventListener('error', function(){ document.getElementById('wu-err').style.display='block'; });
         }
     }
 
-    // ── WebSocket chat ───────────────────────────────────────
-    var wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
-    var ws = new WebSocket(wsProto + '://' + location.host + '/ws/' + streamId);
-    var statusEl = document.getElementById('ws-status');
-
-    ws.onopen  = function() {
-        if (statusEl) { statusEl.textContent = 'Connecté'; statusEl.className = 'text-xs bg-green-100 text-green-600 px-2 py-0.5 rounded-full'; }
-    };
-    ws.onclose = function() {
-        if (statusEl) { statusEl.textContent = 'Déconnecté'; statusEl.className = 'text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full'; }
-    };
-    ws.onmessage = function(e) {
-        var data = JSON.parse(e.data);
-        if (data.type === 'comment' || data.type === 'history') {
-            addComment(data);
-        } else if (data.type === 'viewer_count') {
-            var vc = document.getElementById('viewer-count');
-            if (vc) vc.textContent = data.count;
-        } else if (data.type === 'error') {
-            showNotification(data.message, 'error');
-        }
-    };
-
-    function escapeHtml(s) {
-        return String(s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
+    // ── WebSocket Chat ────────────────────────────────────────
+    function wuConnectWS(){
+        var proto = location.protocol==='https:'?'wss':'ws';
+        try {
+            _ws = new WebSocket(proto+'://'+location.host+'/ws/stream/'+_streamId);
+            _ws.onopen = function(){
+                _wsRetries = 0;
+                _ws.send(JSON.stringify({type:'join', username:_username}));
+            };
+            _ws.onmessage = function(evt){
+                try { var d=JSON.parse(evt.data); _wuHandleMsg(d); } catch(e){}
+            };
+            _ws.onclose = function(){
+                _wsRetries++;
+                setTimeout(wuConnectWS, Math.min(30000, 2000*_wsRetries));
+            };
+            _ws.onerror = function(){};
+        } catch(e){ setTimeout(wuConnectWS,5000); }
     }
 
-    function addComment(c) {
-        var list = document.getElementById('comments-list');
-        if (!list) return;
-        var empty = list.querySelector('.text-center');
-        if (empty) empty.remove();
+    function _wuHandleMsg(d){
+        if (d.type==='message' || d.type==='chat'){
+            _wuAddMsg(d.username||'Anonyme', d.content||d.message||'', d.timestamp||null);
+        } else if (d.type==='viewer_count' || d.viewers !== undefined){
+            var vc = document.getElementById('wu-viewers');
+            var oc = document.getElementById('wu-online');
+            var cnt = d.count||d.viewers||0;
+            if(vc) vc.textContent = '👁 '+cnt+' spectateurs';
+            if(oc) oc.textContent = '• '+cnt+' en ligne';
+        } else if (d.type==='like_count'){
+            var lc = document.getElementById('wu-like-count');
+            if(lc) lc.textContent = d.count;
+        }
+    }
+
+    function _wuAddMsg(user, text, ts){
+        var el = document.getElementById('wu-messages');
+        if (!el) return;
+        var isSelf = user===_username;
+        var isDark = document.documentElement.classList.contains('dark');
+        var time = ts ? new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
         var div = document.createElement('div');
-        div.className = 'bg-gray-50 dark:bg-gray-700/50 rounded-xl p-2.5 text-sm';
-        var time = new Date(c.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-        div.innerHTML = '<div class="flex justify-between text-xs text-gray-400 mb-1">' +
-            '<span class="font-semibold text-gray-600 dark:text-gray-300">&#128100; ' + escapeHtml(c.visitor_id) + '</span>' +
-            '<span>' + time + '</span></div>' +
-            '<p class="break-words text-gray-800 dark:text-gray-200">' + escapeHtml(c.content) + '</p>';
-        list.appendChild(div);
-        list.scrollTop = list.scrollHeight;
+        div.style.cssText = 'display:flex;flex-direction:column;'+(isSelf?'align-items:flex-end;':'');
+        var bubbleBg    = isSelf ? '#dc2626' : (isDark ? '#374151' : '#f3f4f6');
+        var bubbleColor = isSelf ? '#fff'    : (isDark ? '#f9fafb' : '#111827');
+        var bubbleRadius = isSelf ? '12px 12px 4px 12px' : '12px 12px 12px 4px';
+        div.innerHTML =
+            '<div style="font-size:11px;color:#9ca3af;margin-bottom:2px;'+(isSelf?'text-align:right;':'')+'">'
+            +user+' · '+time+'</div>'
+            +'<div style="max-width:85%;padding:8px 12px;border-radius:'+bubbleRadius+';font-size:13px;line-height:1.4;'
+            +'background:'+bubbleBg+';color:'+bubbleColor+';">'+_escHtml(text)+'</div>';
+        el.appendChild(div);
+        el.scrollTop = el.scrollHeight;
+        // Garder max 80 messages
+        while(el.children.length > 80) el.removeChild(el.firstChild);
     }
 
-    window.sendComment = function() {
-        var input = document.getElementById('comment-input');
-        var content = input ? input.value.trim() : '';
-        if (content && ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ type: 'comment', content: content }));
-            input.value = '';
+    function _escHtml(t){ var d=document.createElement('div'); d.appendChild(document.createTextNode(t)); return d.innerHTML; }
+
+    window.wuSendMsg = function(){
+        var inp = document.getElementById('wu-chat-input');
+        if (!inp) return;
+        var msg = inp.value.trim();
+        if (!msg) return;
+        if (!_ws || _ws.readyState !== WebSocket.OPEN){
+            showNotification('Chat non connecté','error'); return;
         }
+        _ws.send(JSON.stringify({type:'message', username:_username, content:msg}));
+        inp.value='';
     };
 
-    window.likeStream = async function() {
-        var r = await fetch('/api/streams/' + streamId + '/like', { method: 'POST' });
-        var d = await r.json();
-        var lc = document.getElementById('like-count');
-        if (lc) lc.textContent = d.likes;
-        showNotification('❤️ Stream liké !', 'success');
+    // ── Likes ─────────────────────────────────────────────────
+    window.wuLike = async function(){
+        try {
+            var r = await fetch('/api/streams/'+_streamId+'/like',{method:'POST',credentials:'include'});
+            var d = await r.json();
+            if(d.success){
+                var el=document.getElementById('wu-like-count');
+                if(el) el.textContent=d.likes;
+                showNotification('❤ Vous aimez ce live !','success');
+            }
+        } catch(e){}
     };
 
-    window.reportStream = async function() {
-        var reason = document.getElementById('report-reason');
-        var fd = new FormData();
-        fd.append('reason', reason ? reason.value : '');
-        var r = await fetch('/api/streams/' + streamId + '/report', { method: 'POST', body: fd });
-        if (r.ok) {
-            showNotification('Signalement envoyé. Merci !', 'success');
-            var modal = document.getElementById('report-modal');
-            if (modal) modal.classList.add('hidden');
-        }
+    // ── Partager ───────────────────────────────────────────────
+    window.wuShare = function(){
+        var url = location.href;
+        if(navigator.share){ navigator.share({title:'{{ stream.title }}',url:url}); }
+        else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){ showNotification('Lien copié !','success'); }); }
+        else { prompt('Copiez ce lien :', url); }
     };
 
-    var commentInput = document.getElementById('comment-input');
-    if (commentInput) {
-        commentInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.sendComment(); }
-        });
-    }
+    // ── Signaler ───────────────────────────────────────────────
+    window.wuReport = function(){
+        var reason=prompt('Raison du signalement :');
+        if(!reason||!reason.trim()) return;
+        var fd=new FormData();
+        fd.append('stream_id',_streamId); fd.append('stream_type','user'); fd.append('reason',reason);
+        fetch('/api/report',{method:'POST',body:fd,credentials:'include'})
+            .then(function(){ showNotification('Signalement envoyé ✅','success'); })
+            .catch(function(){ showNotification('Erreur réseau','error'); });
+    };
 
-    // Ping WebSocket toutes les 30s
-    setInterval(function() {
-        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping' }));
-    }, 30000);
+    // Ping viewer count régulièrement
+    setInterval(async function(){
+        try {
+            var r=await fetch('/api/streams/'+_streamId+'/viewers',{credentials:'include'});
+            var d=await r.json();
+            var vc=document.getElementById('wu-viewers');
+            if(vc&&d.count!==undefined) vc.textContent='👁 '+d.count+' spectateurs';
+        } catch(e){}
+    }, 15000);
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initPlayer);
-    } else {
-        initPlayer();
-    }
+    window.addEventListener('beforeunload',function(){ if(_hls) _hls.destroy(); if(_ws) _ws.close(); });
+
+    wuInitPlayer();
+    wuConnectWS();
 })();
 </script>
 {% endblock %}

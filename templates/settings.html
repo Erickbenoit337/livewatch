@@ -1,612 +1,647 @@
 {% extends "base.html" %}
-{% block title %}Paramètres — {{ app_name }}{% endblock %}
-
+{% block title %}Paramètres - {{ app_name }}{% endblock %}
 {% block content %}
-<div class="max-w-3xl mx-auto space-y-6 pb-12">
+<div style="max-width:760px;margin:0 auto;">
+    <h1 style="font-size:1.6rem;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:12px;">
+        <span style="width:40px;height:40px;background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;">⚙️</span>
+        Paramètres
+    </h1>
+    <p style="color:#6b7280;font-size:14px;margin:0 0 28px;">Personnalisez votre expérience. Les préférences sont sauvegardées sur votre appareil et synchronisées avec votre profil.</p>
 
-    <!-- Header -->
-    <div class="bg-gradient-to-r from-gray-800 to-gray-900 text-white rounded-2xl p-6">
-        <h1 class="text-2xl font-bold flex items-center gap-3">⚙️ Paramètres</h1>
-        <p class="text-gray-400 mt-1 text-sm">Personnalisez votre expérience {{ app_name }}. Tous les paramètres sont sauvegardés localement sur votre appareil.</p>
-    </div>
+    <div id="s-feedback" style="display:none;margin-bottom:16px;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:600;"></div>
 
-    <!-- ═══ DONNÉES MOBILES ═══ -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-5 py-3 flex items-center gap-2">
-            <span class="text-white font-bold text-sm">📱 Économie de données mobiles</span>
+    <!-- ── THÈME ── -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;" class="s-card">
+        <style>html.dark .s-card{background:#1f2937;border-color:#374151;}</style>
+        <div style="background:linear-gradient(to right,#7c3aed,#a855f7);padding:12px 18px;">
+            <span style="color:#fff;font-weight:800;font-size:13px;">🎨 Apparence & Thème</span>
         </div>
-        <div class="p-5 space-y-5">
-
-            <p class="text-xs text-gray-500 dark:text-gray-400 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 border border-blue-100 dark:border-blue-800">
-                💡 <strong>À quoi ça sert ?</strong> Sur une connexion mobile (4G/5G), chaque vidéo consomme des mégaoctets. Ces options vous permettent de regarder {{ app_name }} en utilisant moins de données.
-            </p>
-
-            <!-- Qualité vidéo -->
-            <div class="setting-row">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">🎬 Qualité vidéo par défaut</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            <strong>Auto</strong> : s'adapte à votre connexion. <strong>SD (480p)</strong> : environ 3× moins de données que HD. <strong>HD (720p)</strong> : qualité standard. <strong>Full HD</strong> : meilleure qualité, consomme le plus.
-                        </div>
-                    </div>
-                    <select id="s-quality" onchange="saveSetting('quality', this.value)"
-                        class="mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 min-w-[110px]">
-                        <option value="auto">🔄 Auto</option>
-                        <option value="sd">📉 SD (480p)</option>
-                        <option value="hd">📺 HD (720p)</option>
-                        <option value="fhd">🎬 Full HD</option>
-                    </select>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:18px;">
+            <div>
+                <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Mode d'affichage</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button onclick="sSetTheme('light')" id="st-light"
+                        style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 24px;border-radius:12px;border:2px solid #e5e7eb;background:#fff;cursor:pointer;color:inherit;transition:all .15s;min-width:100px;">
+                        <span style="font-size:1.6rem;">☀️</span>
+                        <span style="font-size:13px;font-weight:700;">Clair</span>
+                    </button>
+                    <button onclick="sSetTheme('dark')" id="st-dark"
+                        style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 24px;border-radius:12px;border:2px solid #e5e7eb;background:#fff;cursor:pointer;color:inherit;transition:all .15s;min-width:100px;">
+                        <span style="font-size:1.6rem;">🌙</span>
+                        <span style="font-size:13px;font-weight:700;">Sombre</span>
+                    </button>
+                    <button onclick="sSetTheme('auto')" id="st-auto"
+                        style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 24px;border-radius:12px;border:2px solid #e5e7eb;background:#fff;cursor:pointer;color:inherit;transition:all .15s;min-width:100px;">
+                        <span style="font-size:1.6rem;">🔄</span>
+                        <span style="font-size:13px;font-weight:700;">Auto</span>
+                    </button>
                 </div>
+                <p style="font-size:12px;color:#9ca3af;margin:8px 0 0;">Auto = suit les préférences de votre système d'exploitation</p>
             </div>
-
-            <!-- Lecture automatique -->
-            <div class="setting-row border-t border-gray-100 dark:border-gray-700 pt-4">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">▶️ Lecture automatique</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            Si activée, les vidéos se lancent dès l'ouverture d'une chaîne. <strong>Désactivez</strong> pour économiser des données : vous choisissez vous-même quand démarrer.
-                        </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="s-autoplay" onchange="saveSetting('autoplay', this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Préchargement -->
-            <div class="setting-row border-t border-gray-100 dark:border-gray-700 pt-4">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">⏩ Préchargement des thumbnails</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            Les miniatures (vignettes) des chaînes sont chargées à l'avance pour un affichage plus rapide. <strong>Désactivez sur mobile</strong> pour économiser des données — les images se chargent à la demande uniquement.
-                        </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="s-preload" onchange="saveSetting('preload', this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Mode économie données -->
-            <div class="setting-row border-t border-gray-100 dark:border-gray-700 pt-4">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">🔋 Mode économie de données</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            Active automatiquement SD + désactive le préchargement + réduit les animations. <strong>Recommandé sur réseau mobile ou connexion lente.</strong> Économise jusqu'à 70% des données.
-                        </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="s-datasaver" onchange="applyDataSaver(this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
-                    </label>
-                </div>
-                <div id="datasaver-info" class="hidden mt-2 text-xs bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded-lg p-2 border border-green-200 dark:border-green-800">
-                    ✅ Mode économie actif : SD forcé, thumbnails à la demande, animations réduites.
-                </div>
-            </div>
-
         </div>
     </div>
 
-    <!-- ═══ LECTURE & LECTEUR ═══ -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-purple-600 to-purple-700 px-5 py-3 flex items-center gap-2">
-            <span class="text-white font-bold text-sm">🎬 Lecteur vidéo</span>
+    <!-- ── LANGUE ── -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;" class="s-card">
+        <div style="background:linear-gradient(to right,#0891b2,#06b6d4);padding:12px 18px;">
+            <span style="color:#fff;font-weight:800;font-size:13px;">🌐 Langue & Région</span>
         </div>
-        <div class="p-5 space-y-5">
-
-            <!-- Volume par défaut -->
-            <div class="setting-row">
-                <div class="font-semibold text-sm text-gray-800 dark:text-gray-200 mb-1">🔊 Volume par défaut</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-3">Volume appliqué automatiquement à l'ouverture d'une chaîne (0 = muet, 100 = plein volume).</div>
-                <div class="flex items-center gap-3">
-                    <input type="range" id="s-volume" min="0" max="100" value="80"
-                        oninput="updateVolume(this.value)"
-                        class="flex-1 accent-purple-600">
-                    <span id="vol-val" class="text-sm font-bold text-purple-600 w-12 text-right">80%</span>
-                </div>
-            </div>
-
-            <!-- Sous-titres -->
-            <div class="setting-row border-t border-gray-100 dark:border-gray-700 pt-4">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">📝 Sous-titres automatiques</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Active les sous-titres si disponibles sur la chaîne. Utile pour les chaînes en langue étrangère.</div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="s-subtitles" onchange="saveSetting('subtitles', this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Plein écran auto -->
-            <div class="setting-row border-t border-gray-100 dark:border-gray-700 pt-4">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">🖥️ Plein écran automatique</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Passe automatiquement en plein écran dès qu'une chaîne démarre. Pratique sur tablette ou TV connectée.</div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="s-fullscreen" onchange="saveSetting('fullscreen', this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
-                    </label>
-                </div>
-            </div>
-
+        <div style="padding:20px;">
+            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">Langue préférée</label>
+            <select id="s-lang" onchange="sChangeLang(this.value)"
+                style="border:1px solid #d1d5db;border-radius:10px;padding:10px 16px;font-size:14px;outline:none;background:inherit;color:inherit;width:100%;max-width:280px;">
+                <option value="fr">🇫🇷 Français</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="ar">🇸🇦 العربية</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="pt">🇵🇹 Português</option>
+                <option value="nl">🇳🇱 Nederlands</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="zh">🇨🇳 中文</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="ko">🇰🇷 한국어</option>
+            </select>
         </div>
     </div>
 
-    <!-- ═══ INTERFACE ═══ -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-orange-500 to-orange-600 px-5 py-3 flex items-center gap-2">
-            <span class="text-white font-bold text-sm">🎨 Interface & Affichage</span>
+    <!-- ── LECTEUR ── -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;" class="s-card">
+        <div style="background:linear-gradient(to right,#dc2626,#f97316);padding:12px 18px;">
+            <span style="color:#fff;font-weight:800;font-size:13px;">📺 Lecteur vidéo</span>
         </div>
-        <div class="p-5 space-y-5">
-
-            <!-- Thème -->
-            <div class="setting-row">
-                <div class="font-semibold text-sm text-gray-800 dark:text-gray-200 mb-1">🌙 Thème</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-3">Le mode sombre réduit la fatigue oculaire et consomme moins de batterie sur les écrans OLED.</div>
-                <div class="flex gap-3">
-                    <button onclick="setTheme('light')" id="theme-light"
-                        class="theme-btn flex-1 py-2 rounded-xl border-2 border-gray-200 text-sm font-medium transition hover:border-orange-400">
-                        ☀️ Clair
-                    </button>
-                    <button onclick="setTheme('dark')" id="theme-dark"
-                        class="theme-btn flex-1 py-2 rounded-xl border-2 border-gray-200 text-sm font-medium transition hover:border-orange-400">
-                        🌙 Sombre
-                    </button>
-                    <button onclick="setTheme('auto')" id="theme-auto"
-                        class="theme-btn flex-1 py-2 rounded-xl border-2 border-orange-400 bg-orange-50 dark:bg-orange-900/20 text-sm font-medium transition">
-                        🔄 Auto
-                    </button>
-                </div>
-            </div>
-
-            <!-- Langue -->
-            <div class="setting-row border-t border-gray-100 dark:border-gray-700 pt-4">
-                <div class="font-semibold text-sm text-gray-800 dark:text-gray-200 mb-1">🌐 Langue préférée des chaînes</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-3">Filtre les chaînes recommandées selon la langue choisie. N'empêche pas de regarder les autres langues.</div>
-                <select id="s-lang" onchange="saveSetting('lang', this.value)"
-                    class="w-full text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200">
-                    <option value="fr">🇫🇷 Français</option>
-                    <option value="en">🇬🇧 English</option>
-                    <option value="ar">🇸🇦 العربية</option>
-                    <option value="es">🇪🇸 Español</option>
-                    <option value="de">🇩🇪 Deutsch</option>
-                    <option value="pt">🇵🇹 Português</option>
-                    <option value="it">🇮🇹 Italiano</option>
-                    <option value="ru">🇷🇺 Русский</option>
-                    <option value="zh">🇨🇳 中文</option>
-                    <option value="ja">🇯🇵 日本語</option>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+            <!-- Qualité -->
+            <div>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">Qualité par défaut</label>
+                <select id="s-quality"
+                    style="border:1px solid #d1d5db;border-radius:10px;padding:10px 16px;font-size:14px;outline:none;background:inherit;color:inherit;width:100%;max-width:220px;">
+                    <option value="auto">🔄 Automatique</option>
+                    <option value="hd">📺 HD (720p/1080p)</option>
+                    <option value="sd">📱 SD (360p/480p)</option>
                 </select>
             </div>
 
-            <!-- Animations -->
-            <div class="setting-row border-t border-gray-100 dark:border-gray-700 pt-4">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">✨ Animations de l'interface</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Désactivez pour une interface plus rapide, notamment sur les appareils moins puissants ou les connexions lentes.</div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="s-animations" onchange="saveSetting('animations', this.checked)" class="sr-only peer" checked>
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-500"></div>
-                    </label>
-                </div>
+            <!-- Volume -->
+            <div>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">Volume par défaut : <span id="s-vol-val">80</span>%</label>
+                <input type="range" id="s-volume" min="0" max="100" value="80"
+                    style="width:100%;max-width:320px;accent-color:#dc2626;"
+                    oninput="document.getElementById('s-vol-val').textContent=this.value">
             </div>
 
+            <!-- Toggles -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+                    <div>
+                        <div style="font-size:13px;font-weight:700;">Lecture automatique</div>
+                        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Lire automatiquement dès l'ouverture d'une chaîne</div>
+                    </div>
+                    <div class="stoggle" id="tog-autoplay" onclick="sToggle('autoplay')" data-on="true">
+                        <div class="stoggle-knob"></div>
+                    </div>
+                </label>
+                <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+                    <div>
+                        <div style="font-size:13px;font-weight:700;">Préchargement</div>
+                        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Précharger le flux avant la lecture (économise les coupures)</div>
+                    </div>
+                    <div class="stoggle" id="tog-preload" onclick="sToggle('preload')" data-on="true">
+                        <div class="stoggle-knob"></div>
+                    </div>
+                </label>
+                <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+                    <div>
+                        <div style="font-size:13px;font-weight:700;">Mode économie de données</div>
+                        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Réduit la qualité pour économiser votre forfait mobile</div>
+                    </div>
+                    <div class="stoggle" id="tog-datasaver" onclick="sToggle('datasaver')" data-on="false">
+                        <div class="stoggle-knob"></div>
+                    </div>
+                </label>
+            </div>
         </div>
     </div>
 
-    <!-- ═══ NOTIFICATIONS ═══ -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-green-600 to-green-700 px-5 py-3 flex items-center gap-2">
-            <span class="text-white font-bold text-sm">🔔 Notifications</span>
+    <!-- ── NOTIFICATIONS ── -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;" class="s-card">
+        <div style="background:linear-gradient(to right,#16a34a,#22c55e);padding:12px 18px;">
+            <span style="color:#fff;font-weight:800;font-size:13px;">🔔 Notifications</span>
         </div>
-        <div class="p-5 space-y-5">
-
-            <!-- Rappels EPG -->
-            <div class="setting-row">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">📅 Rappels programmes TV</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Recevez une notification 5 minutes avant le début d'un programme que vous avez mis en rappel depuis la page Événements.</div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="s-notif-epg" onchange="toggleNotifications(this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
-                    </label>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+            <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+                <div>
+                    <div style="font-size:13px;font-weight:700;">Rappels de programmes TV</div>
+                    <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Recevez une notification 5 min avant vos programmes favoris</div>
+                    <div id="s-notif-status" style="font-size:12px;margin-top:4px;color:#9ca3af;"></div>
                 </div>
-                <div id="notif-status" class="mt-2 text-xs text-gray-400"></div>
-            </div>
-
+                <div class="stoggle" id="tog-notif" onclick="sToggleNotif()" data-on="false">
+                    <div class="stoggle-knob"></div>
+                </div>
+            </label>
         </div>
     </div>
 
-    <!-- ═══ CONFIDENTIALITÉ ═══ -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-red-600 to-red-700 px-5 py-3 flex items-center gap-2">
-            <span class="text-white font-bold text-sm">🔒 Confidentialité</span>
+    <!-- ── CONFIDENTIALITÉ ── -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;" class="s-card">
+        <div style="background:linear-gradient(to right,#374151,#1f2937);padding:12px 18px;">
+            <span style="color:#fff;font-weight:800;font-size:13px;">🔒 Confidentialité & Données</span>
         </div>
-        <div class="p-5 space-y-5">
-
-            <p class="text-xs text-gray-500 dark:text-gray-400 bg-red-50 dark:bg-red-900/20 rounded-xl p-3 border border-red-100 dark:border-red-800">
-                💡 {{ app_name }} ne collecte aucune donnée personnelle identifiable. Aucun compte requis. Vos préférences sont stockées uniquement sur votre appareil.
-            </p>
-
-            <!-- Historique local -->
-            <div class="setting-row">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="font-semibold text-sm text-gray-800 dark:text-gray-200">🕐 Historique de visionnage local</div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Garde en mémoire les dernières chaînes regardées pour un accès rapide. Stocké uniquement sur votre appareil, jamais envoyé.</div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer mt-1">
-                        <input type="checkbox" id="s-history" onchange="saveSetting('history', this.checked)" class="sr-only peer" checked>
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-                    </label>
-                </div>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+            <div style="background:#fef9c3;border:1px solid #fef08a;border-radius:10px;padding:12px 16px;font-size:13px;color:#92400e;">
+                💡 {{ app_name }} ne collecte aucune donnée personnelle identifiable. Aucun compte requis. Vos préférences sont stockées sur votre appareil et sur notre serveur de manière anonyme.
             </div>
-
-            <!-- Effacer données -->
-            <div class="border-t border-gray-100 dark:border-gray-700 pt-4">
-                <div class="font-semibold text-sm text-gray-800 dark:text-gray-200 mb-1">🗑️ Effacer toutes les données locales</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-3">Remet tous les paramètres à zéro et efface l'historique, les favoris locaux et les préférences. Action irréversible.</div>
-                <button onclick="clearAllData()"
-                    class="bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-xl text-sm font-medium transition">
+            <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+                <div>
+                    <div style="font-size:13px;font-weight:700;">Historique de visionnage local</div>
+                    <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Mémorise les chaînes récemment regardées pour un accès rapide</div>
+                </div>
+                <div class="stoggle" id="tog-history" onclick="sToggle('history')" data-on="true">
+                    <div class="stoggle-knob"></div>
+                </div>
+            </label>
+            <div style="border-top:1px solid #e5e7eb;padding-top:14px;">
+                <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🗑️ Effacer toutes les données locales</div>
+                <div style="font-size:12px;color:#9ca3af;margin-bottom:12px;">Supprime l'historique, les favoris locaux et tous vos paramètres. Action irréversible.</div>
+                <button onclick="sClearData()"
+                    style="background:#fee2e2;border:1px solid #fecaca;color:#dc2626;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;"
+                    onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'">
                     🗑️ Effacer mes données locales
                 </button>
             </div>
-
         </div>
     </div>
 
-    <!-- ═══ BOUTONS D'ACTION PRINCIPAUX ═══ -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-5">
-        <div class="flex flex-col sm:flex-row gap-3">
-
-            <!-- Bouton Enregistrer -->
-            <button id="btn-save" onclick="saveSettings()"
-                class="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm">
-                <i class="fas fa-save"></i> Enregistrer les paramètres
-            </button>
-
-            <!-- Bouton Réinitialiser -->
-            <button id="btn-reset" onclick="resetSettings()"
-                class="flex-1 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm">
-                <i class="fas fa-undo"></i> Réinitialiser les paramètres d'origine
-            </button>
-
-        </div>
-
-        <!-- Zone de feedback -->
-        <div id="action-feedback" class="hidden mt-3 rounded-xl px-4 py-3 text-sm font-medium text-center transition-all"></div>
+    <!-- ── BOUTONS ── -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button onclick="sSave()" id="s-save-btn"
+            style="flex:1;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;padding:14px 24px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;min-width:180px;">
+            <i class="fas fa-save"></i> Enregistrer les paramètres
+        </button>
+        <button onclick="sReset()"
+            style="background:#f3f4f6;border:1px solid #e5e7eb;color:inherit;padding:14px 24px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;"
+            onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">
+            <i class="fas fa-undo"></i> Réinitialiser
+        </button>
     </div>
-
 </div>
-{% endblock %}
 
-{% block scripts %}
+<style>
+/* ── Toggle switch CSS ── */
+.stoggle {
+    position:relative; width:48px; height:26px; background:#d1d5db;
+    border-radius:13px; cursor:pointer; flex-shrink:0;
+    transition:background .25s; border:none;
+}
+.stoggle.on { background:#16a34a; }
+.stoggle-knob {
+    position:absolute; top:3px; left:3px; width:20px; height:20px;
+    background:#fff; border-radius:50%; transition:transform .25s;
+    box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+.stoggle.on .stoggle-knob { transform:translateX(22px); }
+html.dark .stoggle { background:#4b5563; }
+html.dark .stoggle.on { background:#16a34a; }
+</style>
+
 <script>
-    // ════════════════════════════════════════════════════════════════════
-    //  LIVEWATCH — Gestionnaire de paramètres
-    //  Stockage double :
-    //    • localStorage  → tous les paramètres (rapide, sans réseau)
-    //    • API /api/settings/* → theme + lang persistés en base (sync multi-appareils)
-    // ════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+//  SETTINGS — Logique complète
+// ═══════════════════════════════════════════════════════════
+var S_KEY = 'lw_settings_v3';
 
-    var SETTINGS_KEY = 'lw_settings_v2';
+var S_DEF = {
+    theme: 'auto', lang: 'fr', quality: 'auto', volume: 80,
+    autoplay: true, preload: true, datasaver: false,
+    notif: false, history: true
+};
 
-    var DEFAULTS = {
-        quality:    'auto',
-        autoplay:   true,
-        preload:    true,
-        datasaver:  false,
-        volume:     80,
-        subtitles:  false,
-        fullscreen: false,
-        theme:      'auto',
-        lang:       'fr',
-        animations: true,
-        notif_epg:  false,
-        history:    true,
-    };
+// ── Lecture localStorage ──────────────────────────────────
+function sGet() {
+    try { return Object.assign({}, S_DEF, JSON.parse(localStorage.getItem(S_KEY)||'{}')); }
+    catch(e) { return Object.assign({}, S_DEF); }
+}
+function sPut(s) {
+    try { localStorage.setItem(S_KEY, JSON.stringify(s)); } catch(e) {}
+}
 
-    // ── Lecture / écriture localStorage ─────────────────────────────────
-    function getSettings() {
-        try {
-            return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
-        } catch(e) { return Object.assign({}, DEFAULTS); }
-    }
+// ── Peupler le formulaire ─────────────────────────────────
+function sPopulate(s) {
+    // Thème
+    _sHighlightTheme(s.theme || 'auto');
+    // Langue
+    var sl = document.getElementById('s-lang');
+    if (sl) sl.value = s.lang || 'fr';
+    // Qualité
+    var sq = document.getElementById('s-quality');
+    if (sq) sq.value = s.quality || 'auto';
+    // Volume
+    var sv = document.getElementById('s-volume');
+    var svv = document.getElementById('s-vol-val');
+    if (sv) { sv.value = s.volume !== undefined ? s.volume : 80; }
+    if (svv) svv.textContent = s.volume !== undefined ? s.volume : 80;
+    // Toggles
+    _sSetToggle('tog-autoplay', s.autoplay !== false);
+    _sSetToggle('tog-preload',  s.preload  !== false);
+    _sSetToggle('tog-datasaver',!!s.datasaver);
+    _sSetToggle('tog-notif',    !!s.notif);
+    _sSetToggle('tog-history',  s.history  !== false);
+    // Notif status
+    _sNotifStatus();
+}
 
-    function setLocalSettings(s) {
-        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch(e) {}
-    }
+function _sSetToggle(id, on) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.dataset.on = on ? 'true' : 'false';
+    if (on) el.classList.add('on'); else el.classList.remove('on');
+}
 
-    // ── Collecter TOUS les champs du formulaire ─────────────────────────
-    function collectFormValues() {
-        var s = {};
-        // Select
-        var sq = document.getElementById('s-quality');   if (sq) s.quality = sq.value;
-        var sl = document.getElementById('s-lang');      if (sl) s.lang    = sl.value;
-        // Checkboxes
-        var toggleMap = {
-            's-autoplay':   'autoplay',
-            's-preload':    'preload',
-            's-datasaver':  'datasaver',
-            's-subtitles':  'subtitles',
-            's-fullscreen': 'fullscreen',
-            's-animations': 'animations',
-            's-notif-epg':  'notif_epg',
-            's-history':    'history',
-        };
-        for (var id in toggleMap) {
-            var el = document.getElementById(id);
-            if (el) s[toggleMap[id]] = el.checked;
-        }
-        // Volume
-        var sv = document.getElementById('s-volume'); if (sv) s.volume = parseInt(sv.value);
-        // Thème (stocké dans variable globale)
-        s.theme = window._currentTheme || getSettings().theme;
-        return s;
-    }
-
-    // ── Peupler le formulaire depuis un objet settings ──────────────────
-    function populateForm(s) {
-        var sq = document.getElementById('s-quality'); if (sq) sq.value = s.quality || 'auto';
-        var sl = document.getElementById('s-lang');    if (sl) sl.value = s.lang    || 'fr';
-        var sv = document.getElementById('s-volume');
-        if (sv) {
-            sv.value = s.volume !== undefined ? s.volume : 80;
-            var vv = document.getElementById('vol-val');
-            if (vv) vv.textContent = sv.value + '%';
-        }
-        var toggleMap = {
-            's-autoplay':   'autoplay',
-            's-preload':    'preload',
-            's-datasaver':  'datasaver',
-            's-subtitles':  'subtitles',
-            's-fullscreen': 'fullscreen',
-            's-animations': 'animations',
-            's-notif-epg':  'notif_epg',
-            's-history':    'history',
-        };
-        for (var id in toggleMap) {
-            var el = document.getElementById(id);
-            var key = toggleMap[id];
-            if (el) el.checked = (s[key] !== undefined) ? s[key] : DEFAULTS[key];
-        }
-        window._currentTheme = s.theme || 'auto';
-        updateThemeButtons(window._currentTheme);
-
-        // Afficher/cacher info data saver
-        var di = document.getElementById('datasaver-info');
-        if (di) { if (s.datasaver) di.classList.remove('hidden'); else di.classList.add('hidden'); }
-
-        updateNotifStatus();
-    }
-
-    // ── Feedback visuel ─────────────────────────────────────────────────
-    function showFeedback(msg, type) {
-        var fb = document.getElementById('action-feedback');
-        if (!fb) return;
-        fb.classList.remove('hidden', 'bg-green-100', 'bg-red-100', 'text-green-800', 'text-red-800',
-                            'dark:bg-green-900/30', 'dark:bg-red-900/30', 'dark:text-green-300', 'dark:text-red-300');
-        if (type === 'success') {
-            fb.classList.add('bg-green-100', 'text-green-800', 'dark:bg-green-900/30', 'dark:text-green-300');
-        } else {
-            fb.classList.add('bg-red-100', 'text-red-800', 'dark:bg-red-900/30', 'dark:text-red-300');
-        }
-        fb.textContent = msg;
-        fb.classList.remove('hidden');
-        clearTimeout(window._fbTimer);
-        window._fbTimer = setTimeout(function() { fb.classList.add('hidden'); }, 4000);
-    }
-
-    function setBtnLoading(id, loading, label) {
-        var btn = document.getElementById(id);
+function _sHighlightTheme(t) {
+    ['light','dark','auto'].forEach(function(k){
+        var btn = document.getElementById('st-' + k);
         if (!btn) return;
-        btn.disabled = loading;
-        if (loading) {
-            btn.dataset.orig = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + label;
-        } else if (btn.dataset.orig) {
-            btn.innerHTML = btn.dataset.orig;
-        }
-    }
-
-    // ── ✅ ENREGISTRER ──────────────────────────────────────────────────
-    async function saveSettings() {
-        setBtnLoading('btn-save', true, 'Enregistrement...');
-        var s = collectFormValues();
-
-        // 1. Sauvegarder en localStorage (immédiat)
-        setLocalSettings(s);
-
-        // 2. Appliquer le thème tout de suite
-        applyThemeNow(s.theme);
-
-        // 3. Envoyer theme + lang au serveur (persistance base de données)
-        try {
-            var r = await fetch('/api/settings/save', {
-                method:      'POST',
-                credentials: 'include',
-                headers:     { 'Content-Type': 'application/json' },
-                body:        JSON.stringify({ theme: s.theme, lang: s.lang }),
-            });
-            var data = await r.json();
-            if (data.success) {
-                showFeedback('✅ Paramètres enregistrés avec succès !', 'success');
-            } else {
-                showFeedback('✅ Paramètres sauvegardés localement (hors ligne).', 'success');
-            }
-        } catch(e) {
-            // Pas de connexion — les préférences sont quand même dans localStorage
-            showFeedback('✅ Paramètres sauvegardés sur cet appareil.', 'success');
-        }
-        setBtnLoading('btn-save', false);
-    }
-
-    // ── 🔄 RÉINITIALISER ────────────────────────────────────────────────
-    async function resetSettings() {
-        if (!confirm('Réinitialiser tous les paramètres aux valeurs d'origine ?\nCette action est irréversible.')) return;
-        setBtnLoading('btn-reset', true, 'Réinitialisation...');
-
-        // 1. Remettre les valeurs par défaut dans localStorage
-        setLocalSettings(Object.assign({}, DEFAULTS));
-
-        // 2. Repeupler le formulaire
-        populateForm(DEFAULTS);
-
-        // 3. Appliquer le thème par défaut
-        applyThemeNow('auto');
-
-        // 4. Notifier le serveur
-        try {
-            await fetch('/api/settings/reset', { method: 'POST', credentials: 'include' });
-        } catch(e) {}
-
-        showFeedback('🔄 Tous les paramètres ont été réinitialisés aux valeurs d'origine.', 'success');
-        setBtnLoading('btn-reset', false);
-    }
-
-    // ── Thème ────────────────────────────────────────────────────────────
-    function setTheme(theme) {
-        window._currentTheme = theme;
-        updateThemeButtons(theme);
-        applyThemeNow(theme);
-    }
-
-    function applyThemeNow(theme) {
-        if (theme === 'dark') {
-            document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
-        } else if (theme === 'light') {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
+        if (k === t) {
+            btn.style.borderColor = '#7c3aed';
+            btn.style.background = '#f5f3ff';
+            btn.style.color = '#7c3aed';
         } else {
-            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (prefersDark) document.documentElement.classList.add('dark');
-            else document.documentElement.classList.remove('dark');
-            localStorage.removeItem('theme');
+            btn.style.borderColor = '#e5e7eb';
+            btn.style.background = '';
+            btn.style.color = 'inherit';
         }
-    }
-
-    function updateThemeButtons(theme) {
-        ['light','dark','auto'].forEach(function(t) {
-            var btn = document.getElementById('theme-' + t);
-            if (!btn) return;
-            var active = (t === theme);
-            btn.classList.toggle('border-orange-400', active);
-            btn.classList.toggle('bg-orange-50', active);
-            btn.classList.toggle('border-gray-200', !active);
-        });
-    }
-
-    // ── Mode économie de données ─────────────────────────────────────────
-    function applyDataSaver(enabled) {
-        var sq = document.getElementById('s-quality');
-        var sp = document.getElementById('s-preload');
-        var sa = document.getElementById('s-autoplay');
-        var di = document.getElementById('datasaver-info');
-        if (enabled) {
-            if (sq) sq.value = 'sd';
-            if (sp) sp.checked = false;
-            if (sa) sa.checked = false;
-            if (di) di.classList.remove('hidden');
-        } else {
-            if (sq) sq.value = DEFAULTS.quality;
-            if (sp) sp.checked = DEFAULTS.preload;
-            if (sa) sa.checked = DEFAULTS.autoplay;
-            if (di) di.classList.add('hidden');
-        }
-    }
-
-    // ── Notifications ────────────────────────────────────────────────────
-    async function toggleNotifications(enabled) {
-        if (enabled) {
-            if (!('Notification' in window)) {
-                updateNotifStatus('❌ Non supporté par ce navigateur.');
-                var el = document.getElementById('s-notif-epg'); if (el) el.checked = false;
-                return;
-            }
-            var perm = await Notification.requestPermission();
-            if (perm === 'granted') {
-                updateNotifStatus('✅ Activées — rappels 5 min avant vos programmes.');
-            } else {
-                updateNotifStatus('⚠️ Refusées — activez dans les réglages du navigateur.');
-                var el2 = document.getElementById('s-notif-epg'); if (el2) el2.checked = false;
-            }
-        } else {
-            updateNotifStatus('🔕 Notifications désactivées.');
-        }
-    }
-
-    function updateNotifStatus() {
-        var el = document.getElementById('notif-status');
-        if (!el) return;
-        if (!('Notification' in window)) {
-            el.textContent = '❌ Non supporté par ce navigateur.';
-        } else if (Notification.permission === 'granted') {
-            el.textContent = '✅ Autorisées par le navigateur.';
-        } else if (Notification.permission === 'denied') {
-            el.textContent = '❌ Bloquées — changez dans les réglages du navigateur.';
-        } else {
-            el.textContent = '⏳ Non encore autorisées.';
-        }
-    }
-
-    // ── Volume ───────────────────────────────────────────────────────────
-    function updateVolume(val) {
-        var vv = document.getElementById('vol-val');
-        if (vv) vv.textContent = val + '%';
-    }
-
-    // ── Effacer toutes les données locales ───────────────────────────────
-    function clearAllData() {
-        if (!confirm('Effacer tous vos paramètres et données locales ?\nCette action est irréversible.')) return;
-        try {
-            localStorage.removeItem(SETTINGS_KEY);
-            localStorage.removeItem('theme');
-            localStorage.removeItem('lw_favorites');
-            sessionStorage.clear();
-        } catch(e) {}
-        showFeedback('✅ Données effacées. Rechargement...', 'success');
-        setTimeout(function() { location.reload(); }, 1500);
-    }
-
-    // ── Initialisation ────────────────────────────────────────────────────
-    document.addEventListener('DOMContentLoaded', function() {
-        // Charger depuis localStorage d'abord (instantané)
-        var s = getSettings();
-        window._currentTheme = s.theme;
-        populateForm(s);
-
-        // Puis essayer de récupérer les préférences serveur (theme + lang)
-        fetch('/api/settings/load', { credentials: 'include' })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (data.success && data.prefs) {
-                    // Fusionner les prefs serveur (plus fiables pour theme/lang)
-                    var merged = Object.assign({}, s, data.prefs);
-                    setLocalSettings(merged);
-                    populateForm(merged);
-                }
-            })
-            .catch(function() { /* hors ligne — localStorage suffit */ });
-
-        // Lier l'input volume
-        var sv = document.getElementById('s-volume');
-        if (sv) sv.addEventListener('input', function() { updateVolume(this.value); });
     });
+}
+
+// ── Thème ─────────────────────────────────────────────────
+function sSetTheme(t) {
+    _sHighlightTheme(t);
+    // Appliquer immédiatement
+    if (t === 'dark') {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('lw_theme', 'dark');
+    } else if (t === 'light') {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('lw_theme', 'light');
+    } else {
+        var prefersDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+        if (prefersDark) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+        localStorage.removeItem('lw_theme');
+    }
+    // Icône thème dans nav
+    var icon = document.getElementById('theme-icon');
+    var isDark = document.documentElement.classList.contains('dark');
+    if (icon) icon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+    // Sauvegarder
+    var s = sGet(); s.theme = t; sPut(s);
+    // Persister en base
+    fetch('/api/settings/save', {
+        method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include',
+        body:JSON.stringify({theme:t})
+    }).catch(function(){});
+}
+
+// ── Langue ────────────────────────────────────────────────
+function sChangeLang(lang) {
+    var s = sGet(); s.lang = lang; sPut(s);
+    fetch('/api/settings/save', {
+        method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include',
+        body:JSON.stringify({language:lang})
+    }).catch(function(){});
+}
+
+// ── Toggles ───────────────────────────────────────────────
+function sToggle(key) {
+    var idMap = { autoplay:'tog-autoplay', preload:'tog-preload', datasaver:'tog-datasaver', history:'tog-history' };
+    var el = document.getElementById(idMap[key]);
+    if (!el) return;
+    var now = el.dataset.on === 'true';
+    _sSetToggle(idMap[key], !now);
+    var s = sGet(); s[key] = !now; sPut(s);
+}
+
+function sToggleNotif() {
+    var el = document.getElementById('tog-notif');
+    if (!el) return;
+    var now = el.dataset.on === 'true';
+    if (!now) {
+        if (!('Notification' in window)) {
+            _sNotifStatus('❌ Non supporté par ce navigateur.');
+            return;
+        }
+        Notification.requestPermission().then(function(perm){
+            if (perm === 'granted') {
+                _sSetToggle('tog-notif', true);
+                var s = sGet(); s.notif = true; sPut(s);
+                _sNotifStatus('✅ Notifications autorisées.');
+            } else {
+                _sSetToggle('tog-notif', false);
+                _sNotifStatus('⚠️ Refusées — activez dans les paramètres du navigateur.');
+            }
+        });
+    } else {
+        _sSetToggle('tog-notif', false);
+        var s = sGet(); s.notif = false; sPut(s);
+        _sNotifStatus('🔕 Notifications désactivées.');
+    }
+}
+
+function _sNotifStatus(msg) {
+    var el = document.getElementById('s-notif-status');
+    if (!el) return;
+    if (msg) { el.textContent = msg; return; }
+    if (!('Notification' in window)) el.textContent = '❌ Non supporté.';
+    else if (Notification.permission === 'granted') el.textContent = '✅ Autorisées par le navigateur.';
+    else if (Notification.permission === 'denied') el.textContent = '❌ Bloquées — changez dans les réglages du navigateur.';
+    else el.textContent = '⏳ Non encore demandées.';
+}
+
+// ── Afficher feedback ─────────────────────────────────────
+function _sFb(msg, ok) {
+    var el = document.getElementById('s-feedback');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.background = ok ? '#dcfce7' : '#fee2e2';
+    el.style.color = ok ? '#16a34a' : '#dc2626';
+    el.style.border = '1px solid ' + (ok ? '#bbf7d0' : '#fecaca');
+    el.style.borderRadius = '10px';
+    el.style.padding = '12px 18px';
+    el.style.fontWeight = '600';
+    el.style.fontSize = '14px';
+    el.style.display = 'block';
+    clearTimeout(window._sfbTimer);
+    window._sfbTimer = setTimeout(function(){ el.style.display = 'none'; }, 4000);
+}
+
+// ── Enregistrer ───────────────────────────────────────────
+async function sSave() {
+    var s = sGet();
+    // Collecter depuis le formulaire
+    var sq = document.getElementById('s-quality'); if(sq) s.quality = sq.value;
+    var sl = document.getElementById('s-lang');    if(sl) s.lang    = sl.value;
+    var sv = document.getElementById('s-volume');  if(sv) s.volume  = parseInt(sv.value);
+    s.autoplay  = document.getElementById('tog-autoplay')  && document.getElementById('tog-autoplay').dataset.on  === 'true';
+    s.preload   = document.getElementById('tog-preload')   && document.getElementById('tog-preload').dataset.on   === 'true';
+    s.datasaver = document.getElementById('tog-datasaver') && document.getElementById('tog-datasaver').dataset.on === 'true';
+    s.notif     = document.getElementById('tog-notif')     && document.getElementById('tog-notif').dataset.on     === 'true';
+    s.history   = document.getElementById('tog-history')   && document.getElementById('tog-history').dataset.on   === 'true';
+
+    // 1. Sauvegarder localement (instantané)
+    sPut(s);
+
+    // 2. Appliquer thème
+    sSetTheme(s.theme);
+
+    // 3. Persister en base (theme + lang)
+    var btn = document.getElementById('s-save-btn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sauvegarde...'; }
+
+    try {
+        var r = await fetch('/api/settings/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ theme: s.theme, language: s.lang })
+        });
+        var d = await r.json();
+        if (d.success) {
+            _sFb('✅ Paramètres enregistrés avec succès !', true);
+        } else {
+            _sFb('✅ Paramètres sauvegardés sur cet appareil (hors ligne).', true);
+        }
+    } catch(e) {
+        _sFb('✅ Paramètres sauvegardés sur cet appareil.', true);
+    }
+
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Enregistrer les paramètres'; }
+}
+
+// ── Réinitialiser ─────────────────────────────────────────
+async function sReset() {
+    if (!confirm('Réinitialiser tous les paramètres aux valeurs d\'origine ?\nCette action est irréversible.')) return;
+    sPut(Object.assign({}, S_DEF));
+    sPopulate(S_DEF);
+    sSetTheme('auto');
+    _sFb('🔄 Paramètres réinitialisés aux valeurs d\'origine.', true);
+    try { await fetch('/api/settings/reset', { method:'POST', credentials:'include' }); } catch(e) {}
+}
+
+// ── Effacer données ───────────────────────────────────────
+function sClearData() {
+    if (!confirm('Effacer tous vos paramètres et données locales ?\nCette action est irréversible.')) return;
+    try {
+        localStorage.removeItem(S_KEY);
+        localStorage.removeItem('lw_theme');
+        localStorage.removeItem('lw_favorites');
+        sessionStorage.clear();
+    } catch(e) {}
+    _sFb('✅ Données effacées. Rechargement...', true);
+    setTimeout(function(){ location.reload(); }, 1200);
+}
+
+// ── Init ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function(){
+    var s = sGet();
+    sPopulate(s);
+
+    // Charger depuis le serveur pour sync multi-appareils
+    fetch('/api/settings/load', { credentials:'include' })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            if (d.success && d.prefs) {
+                var merged = Object.assign({}, s, d.prefs);
+                sPut(merged);
+                sPopulate(merged);
+            }
+        })
+        .catch(function(){});
+});
 </script>
+
+
+<!-- ── SECTION AVANCÉE ── -->
+<div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;" class="s-card">
+    <div style="background:linear-gradient(to right,#dc2626,#b91c1c);padding:12px 18px;">
+        <span style="color:#fff;font-weight:800;font-size:13px;">🔧 Lecture avancée</span>
+    </div>
+    <div style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+        <!-- Fallback lecteur -->
+        <div>
+            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">Lecteur de fallback</label>
+            <select id="s-player"
+                style="border:1px solid #d1d5db;border-radius:10px;padding:10px 16px;font-size:14px;outline:none;background:inherit;color:inherit;width:100%;max-width:260px;">
+                <option value="auto">🔄 Automatique (recommandé)</option>
+                <option value="hls">HLS.js</option>
+                <option value="videojs">Video.js</option>
+                <option value="native">Natif HTML5</option>
+            </select>
+            <p style="font-size:12px;color:#9ca3af;margin:6px 0 0;">En cas d'échec, l'application essaie automatiquement les autres lecteurs.</p>
+        </div>
+
+        <!-- Timeout connexion -->
+        <div>
+            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">Timeout de connexion : <span id="s-timeout-val">10</span> secondes</label>
+            <input type="range" id="s-timeout" min="5" max="30" value="10"
+                style="width:100%;max-width:280px;accent-color:#dc2626;"
+                oninput="document.getElementById('s-timeout-val').textContent=this.value">
+        </div>
+
+        <!-- Retry automatique -->
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+            <div>
+                <div style="font-size:13px;font-weight:700;">Reconnexion automatique</div>
+                <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Relance automatiquement la lecture en cas d'interruption</div>
+            </div>
+            <div class="stoggle on" id="tog-autoretry" onclick="sToggle('autoretry')" data-on="true">
+                <div class="stoggle-knob"></div>
+            </div>
+        </label>
+
+        <!-- Qualité adaptative -->
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+            <div>
+                <div style="font-size:13px;font-weight:700;">Qualité adaptative (ABR)</div>
+                <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Ajuste automatiquement la qualité selon votre connexion</div>
+            </div>
+            <div class="stoggle on" id="tog-abr" onclick="sToggle('abr')" data-on="true">
+                <div class="stoggle-knob"></div>
+            </div>
+        </label>
+
+        <!-- Buffer minimal -->
+        <div>
+            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">Taille du buffer : <span id="s-buf-val">30</span> secondes</label>
+            <input type="range" id="s-buffer" min="10" max="120" step="10" value="30"
+                style="width:100%;max-width:280px;accent-color:#dc2626;"
+                oninput="document.getElementById('s-buf-val').textContent=this.value">
+            <p style="font-size:12px;color:#9ca3af;margin:4px 0 0;">Un buffer plus grand réduit les interruptions mais augmente le délai.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION ACCESSIBILITÉ ── -->
+<div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;" class="s-card">
+    <div style="background:linear-gradient(to right,#0891b2,#0e7490);padding:12px 18px;">
+        <span style="color:#fff;font-weight:800;font-size:13px;">♿ Accessibilité</span>
+    </div>
+    <div style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+            <div>
+                <div style="font-size:13px;font-weight:700;">Animations réduites</div>
+                <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Désactive les animations et transitions pour les personnes sensibles</div>
+            </div>
+            <div class="stoggle" id="tog-reducedmotion" onclick="sToggleReducedMotion()" data-on="false">
+                <div class="stoggle-knob"></div>
+            </div>
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;">
+            <div>
+                <div style="font-size:13px;font-weight:700;">Contraste élevé</div>
+                <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Augmente le contraste des textes et interfaces</div>
+            </div>
+            <div class="stoggle" id="tog-highcontrast" onclick="sToggleHighContrast()" data-on="false">
+                <div class="stoggle-knob"></div>
+            </div>
+        </label>
+        <div>
+            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">Taille du texte</label>
+            <div style="display:flex;gap:8px;">
+                <button onclick="sFontSize('small')" id="fs-small" style="padding:8px 16px;border-radius:8px;border:2px solid #e5e7eb;background:transparent;cursor:pointer;font-size:12px;font-weight:700;color:inherit;">A</button>
+                <button onclick="sFontSize('medium')" id="fs-medium" style="padding:8px 16px;border-radius:8px;border:2px solid #dc2626;background:#fee2e2;cursor:pointer;font-size:14px;font-weight:700;color:#dc2626;">A</button>
+                <button onclick="sFontSize('large')" id="fs-large" style="padding:8px 16px;border-radius:8px;border:2px solid #e5e7eb;background:transparent;cursor:pointer;font-size:16px;font-weight:700;color:inherit;">A</button>
+                <button onclick="sFontSize('xlarge')" id="fs-xlarge" style="padding:8px 16px;border-radius:8px;border:2px solid #e5e7eb;background:transparent;cursor:pointer;font-size:18px;font-weight:700;color:inherit;">A</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── INFORMATIONS ── -->
+<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:16px;padding:16px 20px;margin-bottom:16px;">
+    <h3 style="font-size:13px;font-weight:800;color:#0369a1;margin:0 0 10px;display:flex;align-items:center;gap:6px;">
+        <i class="fas fa-info-circle"></i> À propos de vos paramètres
+    </h3>
+    <div style="font-size:12px;color:#0c4a6e;line-height:1.7;">
+        <p style="margin:0 0 6px;">• Les préférences sont stockées localement dans votre navigateur et synchronisées avec notre serveur.</p>
+        <p style="margin:0 0 6px;">• Le thème, la langue et la qualité vidéo sont appliqués immédiatement.</p>
+        <p style="margin:0 0 6px;">• La déconnexion ou la suppression des cookies ne réinitialise pas les paramètres serveur.</p>
+        <p style="margin:0;">• Pour un support multi-appareils, connectez-vous avec le même identifiant.</p>
+    </div>
+</div>
+
+<script>
+// ── Extensions settings ──────────────────────────────────────────────
+function sToggleReducedMotion(){
+    var el=document.getElementById('tog-reducedmotion');
+    if(!el) return;
+    var now=el.dataset.on==='true';
+    el.dataset.on=(!now)?'true':'false';
+    if(!now){el.classList.add('on');}else{el.classList.remove('on');}
+    // Appliquer CSS
+    if(!now){
+        var style=document.createElement('style');
+        style.id='reduced-motion-style';
+        style.textContent='*{animation:none!important;transition:none!important;}';
+        document.head.appendChild(style);
+    } else {
+        var s=document.getElementById('reduced-motion-style');
+        if(s) s.remove();
+    }
+    var s2=sGet(); s2.reducedMotion=!now; sPut(s2);
+}
+
+function sToggleHighContrast(){
+    var el=document.getElementById('tog-highcontrast');
+    if(!el) return;
+    var now=el.dataset.on==='true';
+    el.dataset.on=(!now)?'true':'false';
+    if(!now){el.classList.add('on');}else{el.classList.remove('on');}
+    if(!now){
+        document.documentElement.style.filter='contrast(1.3) saturate(0.8)';
+    } else {
+        document.documentElement.style.filter='';
+    }
+    var s=sGet(); s.highContrast=!now; sPut(s);
+}
+
+function sFontSize(size){
+    var sizes={small:'14px',medium:'16px',large:'18px',xlarge:'20px'};
+    document.documentElement.style.fontSize=sizes[size]||'16px';
+    ['small','medium','large','xlarge'].forEach(function(k){
+        var b=document.getElementById('fs-'+k);
+        if(!b) return;
+        if(k===size){b.style.borderColor='#dc2626';b.style.background='#fee2e2';b.style.color='#dc2626';}
+        else{b.style.borderColor='#e5e7eb';b.style.background='transparent';b.style.color='inherit';}
+    });
+    var s=sGet(); s.fontSize=size; sPut(s);
+}
+
+// Étendre S_DEF et sSave pour inclure les nouveaux paramètres
+var _origSSave=window.sSave;
+window.sSave=async function(){
+    var s=sGet();
+    var sq2=document.getElementById('s-player'); if(sq2) s.player=sq2.value;
+    var st=document.getElementById('s-timeout'); if(st) s.timeout=parseInt(st.value);
+    var sb=document.getElementById('s-buffer'); if(sb) s.buffer=parseInt(sb.value);
+    s.autoretry=document.getElementById('tog-autoretry')&&document.getElementById('tog-autoretry').dataset.on==='true';
+    s.abr=document.getElementById('tog-abr')&&document.getElementById('tog-abr').dataset.on==='true';
+    sPut(s);
+    if(_origSSave) await _origSSave();
+};
+
+// Appliquer au chargement les paramètres avancés
+document.addEventListener('DOMContentLoaded',function(){
+    var s=sGet();
+    if(s.player){var el=document.getElementById('s-player');if(el)el.value=s.player;}
+    if(s.timeout){var el2=document.getElementById('s-timeout');if(el2){el2.value=s.timeout;document.getElementById('s-timeout-val').textContent=s.timeout;}}
+    if(s.buffer){var el3=document.getElementById('s-buffer');if(el3){el3.value=s.buffer;document.getElementById('s-buf-val').textContent=s.buffer;}}
+    if(s.autoretry!==undefined) _sSetToggle('tog-autoretry',s.autoretry!==false);
+    if(s.abr!==undefined) _sSetToggle('tog-abr',s.abr!==false);
+    if(s.fontSize) sFontSize(s.fontSize);
+    if(s.reducedMotion) sToggleReducedMotion();
+    if(s.highContrast) sToggleHighContrast();
+});
+</script>
+
 {% endblock %}

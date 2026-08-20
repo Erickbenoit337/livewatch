@@ -1,422 +1,390 @@
 {% extends "base.html" %}
-
+{% block title %}{{ app_name }} — Streaming TV en direct{% endblock %}
 {% block content %}
-<div class="space-y-10">
-    <!-- Hero section -->
-    <section class="relative bg-gradient-to-br from-red-700 via-red-600 to-orange-500 text-white rounded-2xl p-8 overflow-hidden">
-        <div class="absolute inset-0 opacity-10">
-            <div class="absolute top-4 right-8 text-9xl">📺</div>
-            <div class="absolute bottom-4 right-40 text-6xl">🎬</div>
-        </div>
-        <div class="relative max-w-2xl">
-            <h1 class="text-4xl font-bold mb-3">Bienvenue sur <span class="font-black">{{ app_name }}</span></h1>
-            <p class="text-lg mb-6 text-red-100">Regardez des milliers de chaînes TV, IPTV Monde (pays/régions/villes), YouTube Live, Radio & lives communautaires.</p>
-            <div class="flex flex-wrap gap-3">
-                <a href="#live" class="bg-white text-red-600 px-5 py-2.5 rounded-full font-semibold hover:bg-red-50 transition shadow">
-                    <i class="fas fa-circle text-red-500 mr-2 text-xs animate-pulse"></i>En direct
-                </a>
-                <a href="#iptv" class="bg-red-800/60 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-red-800 transition">
-                    <i class="fas fa-globe mr-2"></i>IPTV Monde
-                </a>
-                <a href="#external-streams" onclick="setTimeout(function(){var b=document.querySelector('[onclick*=youtube]');if(b)b.click();},300);" class="bg-white/20 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-white/30 transition border border-white/30">
-                    ▶️ YouTube
-                </a>
-                <a href="#external-streams" onclick="setTimeout(function(){var b=document.querySelector('[onclick*=audio]');if(b)b.click();},300);" class="bg-white/20 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-white/30 transition border border-white/30">
-                    📻 Radio
-                </a>
-                <a href="/events" class="bg-white/20 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-white/30 transition border border-white/30">
-                    📅 Événements
-                </a>
-                <a href="/go-live" class="bg-white/20 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-white/30 transition border border-white/30">
-                    <i class="fas fa-video mr-2"></i>Go Live
-                </a>
-            </div>
-        </div>
-    </section>
+<div class="page-gap" style="display:flex;flex-direction:column;gap:40px;">
 
-    <!-- Playlists IPTV par pays -->
-    {% if pl_countries and not selected_playlist %}
-    <section id="iptv">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-2xl font-bold flex items-center gap-2">
-                <span class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center text-lg">🌍</span>
-                IPTV par pays
-            </h2>
-            <span class="text-sm text-gray-400">{{ pl_countries|length }} pays</span>
+<!-- ── HERO ── -->
+<section class="hero-section" style="background:linear-gradient(135deg,#b91c1c 0%,#dc2626 40%,#f97316 100%);border-radius:20px;padding:48px 32px;color:#fff;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;opacity:.07;font-size:12rem;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;pointer-events:none;">📺</div>
+    <div style="position:relative;max-width:600px;">
+        <h1 style="font-size:2.2rem;font-weight:900;margin:0 0 12px;line-height:1.15;">Bienvenue sur <span style="white-space:nowrap;">{{ app_name }}</span></h1>
+        <p style="font-size:1rem;color:rgba(255,255,255,.85);margin:0 0 24px;line-height:1.6;">Regardez des milliers de chaînes de télévision du monde entier en direct et gratuitement.</p>
+        <div class="hero-btns" style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="#live" style="background:#fff;color:#dc2626;padding:10px 22px;border-radius:99px;font-weight:700;font-size:14px;text-decoration:none;display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-circle" style="font-size:9px;animation:livePulse 1s infinite;color:#dc2626;"></i> En direct
+            </a>
+            <a href="#tv" style="background:rgba(0,0,0,.25);color:#fff;padding:10px 22px;border-radius:99px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid rgba(255,255,255,.3);">
+                🌍 Chaînes TV
+            </a>
+            <a href="/events" style="background:rgba(0,0,0,.25);color:#fff;padding:10px 22px;border-radius:99px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid rgba(255,255,255,.3);">
+                📅 Événements
+            </a>
+            <a href="/go-live" style="background:rgba(0,0,0,.25);color:#fff;padding:10px 22px;border-radius:99px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid rgba(255,255,255,.3);">
+                <i class="fas fa-video"></i> Go Live
+            </a>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-            {% for playlist in pl_countries %}
-            <a href="/?playlist={{ playlist.name }}" class="stream-card group relative rounded-xl overflow-hidden hover:shadow-xl border border-gray-200 dark:border-gray-700 aspect-video flex flex-col justify-end"
-               style="background: url('https://flagcdn.com/w320/{{ playlist.country|lower }}.png') center center / cover no-repeat; min-height: 80px;">
-                <!-- Overlay dégradé -->
-                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent group-hover:from-black/90 transition-all duration-200"></div>
-                <!-- Texte en bas -->
-                <div class="relative z-10 p-2 text-white">
-                    <h3 class="font-bold text-xs leading-tight drop-shadow">{{ playlist.display_name.split(' ',1)[1] if ' ' in playlist.display_name else playlist.display_name }}</h3>
-                    <p class="text-xs text-white/70">{{ playlist.channel_count }} chaînes</p>
+    </div>
+</section>
+
+<!-- ── CATÉGORIES ── -->
+{% if categories %}
+<section>
+    <div style="display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:4px;" class="custom-scroll">
+        <a href="/" style="flex-shrink:0;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:700;text-decoration:none;{% if not current_category %}background:#dc2626;color:#fff;{% else %}background:rgba(0,0,0,.06);color:inherit;{% endif %}">Tout</a>
+        {% for cat in categories %}
+        <a href="/?category={{ cat.id }}" style="flex-shrink:0;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:6px;{% if current_category == cat.id %}background:#dc2626;color:#fff;{% else %}background:rgba(0,0,0,.06);color:inherit;{% endif %}">
+            {{ cat.icon }} {{ cat.name }}
+            {% if cat.count %}<span style="font-size:11px;opacity:.7;">({{ cat.count }})</span>{% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ── LIVES EN DIRECT ── -->
+{% if live_streams %}
+<section id="live">
+    <h2 style="font-size:1.25rem;font-weight:800;margin:0 0 16px;display:flex;align-items:center;gap:10px;">
+        <span style="width:32px;height:32px;background:#fee2e2;border-radius:8px;display:flex;align-items:center;justify-content:center;">🔴</span>
+        Lives en direct <span style="font-size:13px;font-weight:500;color:#6b7280;">({{ live_streams|length }})</span>
+    </h2>
+    <div class="grid-lives">
+        {% for stream in live_streams %}
+        <a href="/watch/user/{{ stream.id }}" class="stream-card" style="background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+            <style>html.dark .stream-card{background:#1f2937;border-color:#374151;}</style>
+            <div style="height:140px;background:linear-gradient(135deg,#1f2937,#374151);position:relative;display:flex;align-items:center;justify-content:center;">
+                {% if stream.thumbnail %}<img src="{{ stream.thumbnail }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">{% endif %}
+                <div style="position:absolute;top:8px;left:8px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;" class="live-badge">🔴 LIVE</div>
+                <div style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 8px;border-radius:99px;">
+                    <i class="fas fa-eye"></i> {{ stream.viewer_count }}
                 </div>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
+                {% if not stream.thumbnail %}<i class="fas fa-video" style="font-size:2.5rem;color:rgba(255,255,255,.3);"></i>{% endif %}
+            </div>
+            <div style="padding:12px;">
+                <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;">{{ stream.title }}</div>
+                <div style="font-size:12px;color:#6b7280;">{{ stream.category }} · {{ stream.like_count }} ❤</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 
-    <!-- Subdivisions (régions/provinces) -->
-    {% if pl_subdivisions and not selected_playlist %}
-    <section>
-        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-            <span class="w-7 h-7 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center text-sm">🗺️</span>
-            Régions & Provinces
+<!-- ── CHAÎNES TV MONDIALES PAR PAYS ── -->
+{% if pl_countries and not selected_playlist %}
+<section id="tv">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-size:1.25rem;font-weight:800;margin:0;display:flex;align-items:center;gap:10px;">
+            <span style="width:32px;height:32px;background:#dbeafe;border-radius:8px;display:flex;align-items:center;justify-content:center;">🌍</span>
+            Chaînes Télévisions par pays <span style="font-size:13px;font-weight:500;color:#6b7280;">({{ pl_countries|length }} pays)</span>
         </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-            {% for playlist in pl_subdivisions %}
-            <a href="/?playlist={{ playlist.name }}" class="stream-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:shadow-xl p-3 text-center border border-gray-100 dark:border-gray-700">
-                <div class="text-2xl mb-1">🗺️</div>
-                <h3 class="font-semibold text-xs leading-tight">{{ playlist.display_name }}</h3>
-                <p class="text-xs text-gray-400 mt-1">{{ playlist.channel_count }} chaînes</p>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
+    </div>
 
-    <!-- Villes -->
-    {% if pl_cities and not selected_playlist %}
-    <section>
-        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-            <span class="w-7 h-7 bg-cyan-100 dark:bg-cyan-900/30 rounded-lg flex items-center justify-center text-sm">🏙️</span>
-            Villes
-        </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-            {% for playlist in pl_cities %}
-            <a href="/?playlist={{ playlist.name }}" class="stream-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:shadow-xl p-3 text-center border border-gray-100 dark:border-gray-700">
-                <div class="text-2xl mb-1">🏙️</div>
-                <h3 class="font-semibold text-xs leading-tight">{{ playlist.display_name }}</h3>
-                <p class="text-xs text-gray-400 mt-1">{{ playlist.channel_count }} chaînes</p>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
+    <!-- Filtre continents -->
+    <div class="filters-scroll" style="margin-bottom:16px;" id="cont-filters">
+        <button onclick="filterCont('all',this)" class="cont-btn" style="padding:6px 16px;border-radius:99px;border:none;cursor:pointer;font-size:12px;font-weight:700;background:#dc2626;color:#fff;">🌐 Tous</button>
+        <button onclick="filterCont('AF',this)" class="cont-btn" style="padding:6px 16px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">🌍 Afrique</button>
+        <button onclick="filterCont('EU',this)" class="cont-btn" style="padding:6px 16px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">🌍 Europe</button>
+        <button onclick="filterCont('AS',this)" class="cont-btn" style="padding:6px 16px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">🌏 Asie</button>
+        <button onclick="filterCont('NA',this)" class="cont-btn" style="padding:6px 16px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">🌎 Am. Nord</button>
+        <button onclick="filterCont('SA',this)" class="cont-btn" style="padding:6px 16px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">🌎 Am. Sud</button>
+        <button onclick="filterCont('OC',this)" class="cont-btn" style="padding:6px 16px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">🌏 Océanie</button>
+        <button onclick="filterCont('ME',this)" class="cont-btn" style="padding:6px 16px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">🕌 Moyen-Orient</button>
+    </div>
 
-    <!-- Catégories IPTV -->
-    {% if pl_categories and not selected_playlist %}
-    <section>
-        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-            <span class="w-7 h-7 bg-amber-100 dark:bg-amber-900/30 rounded-lg flex items-center justify-center text-sm">📂</span>
+    <div class="grid-countries" id="countries-grid">
+        {% set cont_map = {
+            'FR':'EU','BE':'EU','CH':'EU','LU':'EU','DE':'EU','ES':'EU','IT':'EU','PT':'EU',
+            'NL':'EU','RU':'EU','PL':'EU','UA':'EU','RO':'EU','BG':'EU','RS':'EU','HR':'EU',
+            'SI':'EU','SK':'EU','CZ':'EU','HU':'EU','AT':'EU','GR':'EU','CY':'EU','MT':'EU',
+            'IS':'EU','NO':'EU','SE':'EU','FI':'EU','DK':'EU','IE':'EU','LT':'EU','LV':'EU',
+            'EE':'EU','MD':'EU','BY':'EU','GB':'EU','AL':'EU','AD':'EU','MC':'EU','LU':'EU',
+            'MA':'AF','DZ':'AF','TN':'AF','SN':'AF','CI':'AF','CM':'AF','ML':'AF','CD':'AF',
+            'CG':'AF','BF':'AF','NE':'AF','TD':'AF','GA':'AF','GN':'AF','BJ':'AF','TG':'AF',
+            'MR':'AF','LY':'AF','EG':'AF','ZA':'AF','NG':'AF','KE':'AF','TZ':'AF','UG':'AF',
+            'RW':'AF','MZ':'AF','GH':'AF','ET':'AF','AO':'AF','ZM':'AF','ZW':'AF','SD':'AF',
+            'CN':'AS','JP':'AS','KR':'AS','IN':'AS','PK':'AS','BD':'AS','ID':'AS','MY':'AS',
+            'SG':'AS','PH':'AS','VN':'AS','TH':'AS','MM':'AS','KH':'AS','LA':'AS','NP':'AS',
+            'LK':'AS','AF':'AS','KZ':'AS','UZ':'AS','TJ':'AS','KG':'AS','TM':'AS','GE':'AS',
+            'AM':'AS','AZ':'AS','BN':'AS','MN':'AS','TW':'AS','HK':'AS',
+            'SA':'ME','AE':'ME','QA':'ME','KW':'ME','BH':'ME','OM':'ME','JO':'ME','IQ':'ME',
+            'IR':'ME','SY':'ME','LB':'ME','IL':'ME','TR':'ME','YE':'ME','PS':'ME',
+            'US':'NA','CA':'NA','MX':'NA','GT':'NA','HN':'NA','SV':'NA','NI':'NA',
+            'CR':'NA','PA':'NA','CU':'NA','DO':'NA','HT':'NA','JM':'NA','PR':'NA',
+            'BR':'SA','AR':'SA','CO':'SA','CL':'SA','PE':'SA','VE':'SA','EC':'SA',
+            'BO':'SA','PY':'SA','UY':'SA',
+            'AU':'OC','NZ':'OC','FJ':'OC','PG':'OC'
+        } %}
+        {% for playlist in pl_countries %}
+        {%- set cc = playlist.country | default('') | string -%}
+        {%- set cont = 'EU' if cc in ['FR','BE','CH','LU','DE','ES','IT','PT','NL','RU','PL','UA','RO','BG','RS','HR','SI','SK','CZ','HU','AT','GR','CY','MT','IS','NO','SE','FI','DK','IE','LT','LV','EE','MD','BY','GB','AL','AD','MC'] else ('AF' if cc in ['MA','DZ','TN','SN','CI','CM','ML','CD','CG','BF','NE','TD','GA','GN','BJ','TG','MR','LY','EG','ZA','NG','KE','TZ','UG','RW','MZ','GH','ET','AO','ZM','ZW','SD'] else ('AS' if cc in ['CN','JP','KR','IN','PK','BD','ID','MY','SG','PH','VN','TH','MM','KH','LA','NP','LK','AF','KZ','UZ','TJ','KG','TM','GE','AM','AZ','BN','MN','TW','HK'] else ('ME' if cc in ['SA','AE','QA','KW','BH','OM','JO','IQ','IR','SY','LB','IL','TR','YE','PS'] else ('NA' if cc in ['US','CA','MX','GT','HN','SV','NI','CR','PA','CU','DO','HT','JM','PR'] else ('SA' if cc in ['BR','AR','CO','CL','PE','VE','EC','BO','PY','UY'] else ('OC' if cc in ['AU','NZ','FJ','PG'] else 'OTHER')))))) -%}
+        <a href="/?playlist={{ playlist.name }}" class="stream-card country-card"
+           data-cont="{{ cont }}" data-cc="{{ cc }}"
+           style="border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;position:relative;min-height:90px;background:#1e293b;">
+            <!-- Drapeau via <img> pour bénéficier du onerror -->
+            <img src="https://flagcdn.com/w320/{{ cc|lower }}.png"
+                 alt="{{ cc }}"
+                 style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;"
+                 onerror="this.style.display='none'">
+            <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.25) 60%,transparent 100%);"></div>
+            <div style="position:relative;margin-top:auto;padding:8px;">
+                <div style="font-size:12px;font-weight:700;color:#fff;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.8);">
+                    {%- set dn = playlist.display_name | default('') | string -%}
+                    {%- if ' ' in dn -%}{{ dn.split(' ', 1) | last }}{%- else -%}{{ dn }}{%- endif -%}
+                </div>
+                <div style="font-size:10px;color:rgba(255,255,255,.8);text-shadow:0 1px 3px rgba(0,0,0,.8);">{{ playlist.channel_count or 0 }} chaînes</div>
+            </div>
+        </a>
+        {% else %}
+        <div style="grid-column:1/-1;text-align:center;padding:32px;color:#9ca3af;font-size:14px;">
+            Aucune chaîne disponible. <a href="/admin/dashboard" style="color:#dc2626;">Lancer une synchronisation</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ── CATÉGORIES THÉMATIQUES ── -->
+{% if pl_categories and not selected_playlist %}
+<section id="thematic-categories">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-size:1.25rem;font-weight:800;margin:0;display:flex;align-items:center;gap:10px;">
+            <span style="width:32px;height:32px;background:#fef3c7;border-radius:8px;display:flex;align-items:center;justify-content:center;">🎯</span>
             Catégories thématiques
         </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-            {% for playlist in pl_categories %}
-            {% set cat_bg = {
-                'sport': 'from-blue-600 to-blue-900',
-                'news': 'from-slate-600 to-slate-900',
-                'documentary': 'from-amber-600 to-amber-900',
-                'music': 'from-pink-500 to-rose-800',
-                'kids': 'from-yellow-400 to-orange-500',
-                'movies': 'from-purple-600 to-purple-900',
-                'science': 'from-teal-600 to-teal-900',
-                'travel': 'from-emerald-500 to-green-800',
-                'religion': 'from-green-600 to-teal-800',
-                'business': 'from-indigo-600 to-indigo-900',
-                'cooking': 'from-orange-500 to-red-700',
-                'auto': 'from-zinc-600 to-zinc-900',
-                'gaming': 'from-fuchsia-600 to-purple-900',
-                'education': 'from-sky-500 to-blue-800',
-                'nature': 'from-lime-600 to-green-800',
-                'fashion': 'from-rose-400 to-pink-700',
-                'health': 'from-red-500 to-rose-700',
-                'history': 'from-amber-700 to-yellow-900',
-                'tech': 'from-cyan-600 to-blue-800',
-                'weather': 'from-sky-400 to-blue-600',
-                'general': 'from-gray-600 to-gray-900',
-            } %}
-            {% set matched_bg = namespace(val='from-gray-600 to-gray-900') %}
-            {% for key, val in cat_bg.items() %}
-                {% if key in playlist.name %}{% set matched_bg.val = val %}{% endif %}
-            {% endfor %}
-            {% set cat_icons = {
-                'sport':'⚽','news':'📰','doc':'🎥','music':'🎵','kid':'🧸','movie':'🎬',
-                'sci':'🔬','travel':'✈️','relig':'🕊️','busi':'💼','cook':'🍳','auto':'🚗',
-                'gaming':'🎮','edu':'📚','nature':'🌲','fashion':'👗','health':'💪',
-                'history':'📜','tech':'💻','weather':'🌤️','general':'📺'
-            } %}
-            {% set icon = namespace(val='📂') %}
-            {% for key, val in cat_icons.items() %}
-                {% if key in playlist.name %}{% set icon.val = val %}{% endif %}
-            {% endfor %}
-            <a href="/?playlist={{ playlist.name }}" class="stream-card group rounded-xl overflow-hidden hover:shadow-xl border border-gray-100 dark:border-gray-700 relative">
-                <div class="bg-gradient-to-br {{ matched_bg.val }} h-24 flex flex-col items-center justify-center relative">
-                    <span class="text-3xl mb-1 drop-shadow-lg group-hover:scale-110 transition-transform duration-200">{{ icon.val }}</span>
-                    <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all duration-200"></div>
-                </div>
-                <div class="p-2 bg-white dark:bg-gray-800">
-                    <h3 class="font-semibold text-xs leading-tight text-center truncate">{{ playlist.display_name }}</h3>
-                    <p class="text-xs text-gray-400 text-center mt-0.5">{{ playlist.channel_count or 0 }} chaînes</p>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    <!-- Chaînes IPTV d'une playlist sélectionnée -->
-    {% if selected_playlist and iptv_channels %}
-    <section>
-        <div class="flex items-center justify-between mb-5">
-            <h2 class="text-2xl font-bold flex items-center gap-2">
-                <a href="/" class="text-gray-400 hover:text-red-600 transition">
-                    <i class="fas fa-arrow-left"></i>
-                </a>
-                {{ selected_playlist.display_name }}
-                <span class="text-sm text-gray-400 font-normal bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-full">{{ iptv_channels|length }}</span>
-            </h2>
-            {% if selected_playlist.last_sync %}
-            <span class="text-xs text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
-                <i class="fas fa-sync-alt mr-1"></i>{{ selected_playlist.last_sync.strftime('%d/%m/%Y') }}
-            </span>
-            {% endif %}
-        </div>
-
-        <!-- Filtres catégories des chaînes -->
-        {% set ch_cats = [] %}
-        {% for ch in iptv_channels %}
-            {% if ch.category and ch.category not in ch_cats %}
-                {% set _ = ch_cats.append(ch.category) %}
-            {% endif %}
-        {% endfor %}
-        {% if ch_cats|length > 1 %}
-        <div class="flex flex-wrap gap-2 mb-4" id="cat-filters">
-            <button onclick="filterChannels('all', this)"
-                class="px-3 py-1.5 rounded-full text-sm font-medium bg-red-600 text-white transition cat-filter-btn">
-                🌐 Toutes
-            </button>
-            {% for cat in ch_cats | sort %}
-            <button onclick="filterChannels('{{ cat }}', this)"
-                class="cat-filter-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-red-600 hover:text-white transition capitalize">
-                {{ cat | replace('_', ' ') | title }}
-            </button>
-            {% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3" id="channels-grid">
-            {% for channel in iptv_channels %}
-            <a href="/watch/iptv/{{ channel.id }}" class="stream-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:shadow-xl border border-gray-100 dark:border-gray-700 channel-card" data-category="{{ channel.category }}">
-                <div class="relative h-20 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                    {% if channel.logo %}
-                    <img src="{{ channel.logo }}" alt="{{ channel.name }}" class="h-full w-full object-contain p-2" loading="lazy">
-                    {% else %}
-                    <i class="fas fa-tv text-3xl text-gray-400"></i>
-                    {% endif %}
-                    <span class="absolute top-1 left-1 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded live-badge">LIVE</span>
-                    {% if channel.stream_type == 'youtube' %}
-                    <span class="absolute top-1 right-1 bg-red-700 text-white text-xs px-1.5 py-0.5 rounded">▶️</span>
-                    {% endif %}
-                </div>
-                <div class="p-2.5">
-                    <h3 class="font-semibold text-xs truncate">{{ channel.name }}</h3>
-                    <div class="flex items-center justify-between mt-1">
-                        <span class="text-xs text-gray-400">{{ channel.country }}</span>
-                        <button onclick="addToFavorites('{{ channel.id }}', 'iptv', event)" class="text-yellow-400 hover:text-yellow-500 transition">
-                            <i class="far fa-star text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {% if selected_playlist and not iptv_channels %}
-    <section>
-        <div class="flex items-center gap-4 mb-6">
-            <a href="/" class="text-gray-400 hover:text-red-600 transition text-xl"><i class="fas fa-arrow-left"></i></a>
-            <h2 class="text-2xl font-bold">{{ selected_playlist.display_name }}</h2>
-        </div>
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-12 text-center border border-gray-100 dark:border-gray-700">
-            <div class="text-5xl mb-4">📡</div>
-            <h3 class="text-xl font-semibold mb-2">Chaînes en cours de chargement</h3>
-            <p class="text-gray-400 mb-6">La synchronisation IPTV est en cours. Revenez dans quelques minutes.</p>
-            <a href="/" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl font-medium transition inline-flex items-center gap-2">
-                <i class="fas fa-arrow-left"></i> Retour à l'accueil
-            </a>
-        </div>
-    </section>
-    {% endif %}
-
-<script>
-    function filterChannels(cat, btn) {
-        // Update button styles
-        document.querySelectorAll('.cat-filter-btn').forEach(b => {
-            b.className = b.className.replace('bg-red-600 text-white', 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-red-600 hover:text-white');
-        });
-        btn.className = btn.className.replace('bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-red-600 hover:text-white', 'bg-red-600 text-white');
-
-        // Filter cards
-        document.querySelectorAll('.channel-card').forEach(card => {
-            if (cat === 'all' || card.dataset.category === cat) {
-                card.style.display = '';
-            } else {
-                card.style.display = 'none';
-            }
-        });
-    }
-</script>
-
-    <!-- Streams communautaires en direct -->
-    {% if live_streams %}
-    <section id="live">
-        <div class="flex items-center justify-between mb-5">
-            <h2 class="text-2xl font-bold flex items-center gap-2">
-                <span class="relative flex h-3 w-3">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-3 w-3 bg-red-600"></span>
-                </span>
-                Lives communautaires
-            </h2>
-            <span class="text-sm text-gray-400">{{ live_streams|length }} en direct</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {% for stream in live_streams %}
-            <a href="/watch/user/{{ stream.id }}" class="stream-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:shadow-xl border border-gray-100 dark:border-gray-700 group">
-                <div class="relative pb-9/16 bg-gray-200 dark:bg-gray-700">
-                    {% if stream.thumbnail %}
-                    <img src="{{ stream.thumbnail }}" alt="{{ stream.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                    {% else %}
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i class="fas fa-user text-4xl text-gray-400"></i>
-                    </div>
-                    {% endif %}
-                    <span class="absolute top-2 left-2 bg-red-600 text-white text-xs px-2 py-0.5 rounded-full live-badge flex items-center gap-1">
-                        <i class="fas fa-circle text-xs"></i> LIVE
-                    </span>
-                    <span class="absolute bottom-2 right-2 bg-black/70 backdrop-blur text-white text-xs px-2 py-0.5 rounded-full">
-                        <i class="fas fa-eye mr-1"></i>{{ stream.viewer_count }}
-                    </span>
-                </div>
-                <div class="p-4">
-                    <h3 class="font-semibold truncate mb-1">{{ stream.title }}</h3>
-                    <div class="flex items-center justify-between text-sm text-gray-500">
-                        <span class="capitalize">{{ stream.category }}</span>
-                        <span><i class="fas fa-heart text-red-400 mr-1"></i>{{ stream.like_count }}</span>
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    <!-- Chaînes TV, Radio & YouTube externes -->
-    {% if external_streams and not selected_playlist %}
-    <section id="external-streams">
-        <h2 class="text-2xl font-bold mb-5 flex items-center gap-2">
-            <span class="w-8 h-8 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">📡</span>
-            Chaînes TV, Radio & YouTube
-        </h2>
-
-        <!-- Filtres par type -->
-        <div class="flex gap-2 mb-4 flex-wrap">
-            <button onclick="filterExternal('all', this)" class="filter-btn px-3 py-1.5 rounded-full text-sm font-medium bg-red-600 text-white">Tous</button>
-            <button onclick="filterExternal('hls', this)" class="filter-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">📺 TV/HLS</button>
-            <button onclick="filterExternal('dash', this)" class="filter-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">📡 DASH</button>
-            <button onclick="filterExternal('audio', this)" class="filter-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">📻 Radio</button>
-            <button onclick="filterExternal('youtube', this)" class="filter-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">▶️ YouTube</button>
-        </div>
-
-        <!-- Grille des chaînes -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3" id="external-grid">
-            {% for stream in external_streams %}
-            {% set bg_colors = {
-                'audio': 'from-orange-500 to-orange-700',
-                'youtube': 'from-red-600 to-red-800',
-                'dash': 'from-purple-600 to-purple-800',
-                'mp4': 'from-blue-600 to-blue-800',
-                'hls': 'from-gray-700 to-gray-900'
-            } %}
-            {% set cat_bg = {
-                'news': 'from-blue-700 to-blue-900',
-                'sports': 'from-green-600 to-green-900',
-                'entertainment': 'from-purple-600 to-pink-800',
-                'radio': 'from-orange-500 to-red-700',
-                'religion': 'from-teal-600 to-teal-900',
-                'webcam': 'from-cyan-600 to-cyan-900',
-                'science': 'from-indigo-600 to-indigo-900',
-                'gaming': 'from-fuchsia-600 to-fuchsia-900'
-            } %}
-            {% set bg_gradient = cat_bg.get(stream.category, bg_colors.get(stream.stream_type, 'from-gray-700 to-gray-900')) %}
-            <a href="/watch/external/{{ stream.id }}" class="stream-card group rounded-xl overflow-hidden hover:shadow-xl border border-gray-100 dark:border-gray-700 external-card bg-white dark:bg-gray-800" data-type="{{ stream.stream_type }}">
-                <div class="relative h-24 bg-gradient-to-br {{ bg_gradient }} flex items-center justify-center overflow-hidden">
-                    {% if stream.logo %}
-                    <div class="absolute inset-0 bg-gradient-to-br {{ bg_gradient }} opacity-60"></div>
-                    <img src="{{ stream.logo }}" alt="{{ stream.title }}" class="relative z-10 h-14 w-auto max-w-full object-contain drop-shadow-lg" loading="lazy" onerror="this.parentElement.classList.add('no-logo')">
-                    {% else %}
-                    <span class="text-4xl opacity-80">
-                        {% if stream.stream_type == 'audio' %}📻
-                        {% elif stream.stream_type == 'youtube' %}▶️
-                        {% elif stream.category == 'news' %}📰
-                        {% elif stream.category == 'sports' %}⚽
-                        {% elif stream.category == 'gaming' %}🎮
-                        {% elif stream.category == 'religion' %}🕌
-                        {% elif stream.category == 'webcam' %}📹
-                        {% else %}📺{% endif %}
-                    </span>
-                    {% endif %}
-                    <span class="absolute top-1.5 left-1.5 bg-red-600/90 text-white text-xs px-1.5 py-0.5 rounded-full font-bold live-badge">LIVE</span>
-                    {% if stream.stream_type == 'youtube' %}
-                    <span class="absolute top-1.5 right-1.5 bg-red-700/90 backdrop-blur text-white text-xs px-1.5 py-0.5 rounded-full">▶️ YT</span>
-                    {% elif stream.stream_type == 'audio' %}
-                    <span class="absolute top-1.5 right-1.5 bg-orange-600/90 text-white text-xs px-1.5 py-0.5 rounded-full">📻 Radio</span>
-                    {% elif stream.quality %}
-                    <span class="absolute top-1.5 right-1.5 bg-black/50 text-white text-xs px-1.5 py-0.5 rounded-full">{{ stream.quality }}</span>
-                    {% endif %}
-                </div>
-                <div class="p-2.5">
-                    <h3 class="font-semibold text-xs truncate">{{ stream.title }}</h3>
-                    <div class="flex items-center justify-between mt-1">
-                        <span class="text-xs text-gray-400">{{ stream.country }} · {{ stream.quality }}</span>
-                        <button onclick="addToFavorites('{{ stream.id }}', 'external', event)" class="text-yellow-400 hover:text-yellow-500 transition">
-                            <i class="far fa-star text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    <!-- Message si aucun contenu -->
-    {% if not live_streams and not external_streams and not iptv_channels and not pl_countries %}
-    <div class="text-center py-20">
-        <div class="text-8xl mb-6">📺</div>
-        <h3 class="text-2xl font-bold text-gray-600 dark:text-gray-300 mb-2">Aucun contenu trouvé</h3>
-        <p class="text-gray-400 mb-6">La synchronisation IPTV est peut-être en cours. Réessayez dans quelques minutes.</p>
-        <a href="/" class="bg-red-600 text-white px-6 py-3 rounded-full hover:bg-red-700 transition shadow">
-            <i class="fas fa-sync-alt mr-2"></i>Rafraîchir
-        </a>
     </div>
-    {% endif %}
-</div>
+    <div class="grid-categories">
+        {% for pl in pl_categories %}
+        <a href="/?playlist={{ pl.name }}" class="stream-card"
+           style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;padding:14px 12px;align-items:center;gap:8px;">
+            <style>html.dark a.stream-card{background:#1f2937;border-color:#374151;}</style>
+            <div style="font-size:1.8rem;">
+                {%- set dn = pl.display_name | default('') | string -%}
+                {%- if dn -%}{{ dn.split(' ', 1) | first }}{%- else -%}📺{%- endif -%}
+            </div>
+            <div style="font-size:12px;font-weight:700;text-align:center;">
+                {%- set dn = pl.display_name | default('') | string -%}
+                {%- if ' ' in dn -%}{{ dn.split(' ', 1) | last }}{%- else -%}{{ dn }}{%- endif -%}
+            </div>
+            <div style="font-size:11px;color:#9ca3af;">{{ pl.channel_count or 0 }} chaînes</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ── FLUX EXTERNES (TV, YouTube, Radio) — Uniquement sur le dashboard principal ── -->
+{% if external_streams and not selected_playlist and not current_category %}
+<section id="external-streams">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-size:1.25rem;font-weight:800;margin:0;display:flex;align-items:center;gap:10px;">
+            <span style="width:32px;height:32px;background:#e0e7ff;border-radius:8px;display:flex;align-items:center;justify-content:center;">📡</span>
+            Chaînes & Médias
+        </h2>
+        <!-- Filtres rapides -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button onclick="filterExt('all',this)" class="flt-btn active" style="padding:5px 14px;border-radius:99px;border:none;cursor:pointer;font-size:12px;font-weight:700;background:#dc2626;color:#fff;">Tout</button>
+            <button onclick="filterExt('hls',this)" class="flt-btn" style="padding:5px 14px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">📺 TV</button>
+            <button onclick="filterExt('youtube',this)" class="flt-btn" style="padding:5px 14px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">▶️ YouTube</button>
+            <button onclick="filterExt('audio',this)" class="flt-btn" style="padding:5px 14px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">📻 Radio</button>
+            <button onclick="openEPGSidebar()" style="padding:5px 14px;border-radius:99px;border:1px solid #d1d5db;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:inherit;">☰ EPG</button>
+        </div>
+    </div>
+    <div class="grid-streams" id="ext-grid">
+        {% for stream in external_streams %}
+        <a href="/watch/external/{{ stream.id }}" class="stream-card ext-card" data-stype="{{ stream.stream_type }}"
+           style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+            <div class="ext-card-img" style="height:100px;background:#f3f4f6;position:relative;display:flex;align-items:center;justify-content:center;">
+                <style>
+                html.dark .ext-card-img { background:#2d3748 !important; }
+                </style>
+                {% if stream.logo %}<img src="{{ stream.logo }}" style="max-width:100%;max-height:80px;object-fit:contain;padding:10px;" loading="lazy" onerror="this.style.display='none'">
+                {% else %}<i class="fas {% if stream.stream_type=='audio' %}fa-radio{% elif stream.stream_type=='youtube' %}fa-play-circle{% else %}fa-tv{% endif %}" style="font-size:2rem;color:#d1d5db;"></i>{% endif %}
+                <div style="position:absolute;top:6px;right:6px;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;
+                    {% if stream.stream_type=='youtube' %}background:#fee2e2;color:#dc2626;
+                    {% elif stream.stream_type=='audio' %}background:#e0e7ff;color:#4338ca;
+                    {% else %}background:#dcfce7;color:#15803d;{% endif %}">
+                    {% if stream.stream_type=='youtube' %}▶ YT{% elif stream.stream_type=='audio' %}📻{% else %}📺{% endif %}
+                </div>
+            </div>
+            <div style="padding:10px;">
+                <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;">{{ stream.title }}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <span style="font-size:11px;color:#9ca3af;">{{ stream.country }}{% if stream.quality %} · {{ stream.quality }}{% endif %}</span>
+                    <button onclick="addToFavorites('{{ stream.id }}','external',event)" style="background:none;border:none;cursor:pointer;font-size:14px;padding:2px;">⭐</button>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ── CHAÎNES D'UNE PLAYLIST ── -->
+{% if selected_playlist and iptv_channels %}
+<section>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <a href="/" style="color:#dc2626;text-decoration:none;font-size:20px;">←</a>
+        <h2 style="font-size:1.25rem;font-weight:800;margin:0;">{{ selected_playlist.display_name }}</h2>
+        <span style="font-size:13px;color:#9ca3af;">{{ iptv_channels|length }} chaînes</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+        {% for ch in iptv_channels %}
+        <a href="/watch/iptv/{{ ch.id }}" class="stream-card" style="background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+            <style>html.dark a.stream-card{background:#1f2937;border-color:#374151;}</style>
+            <div class="ext-card-img" style="height:90px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;position:relative;">
+                {% if ch.logo %}<img src="{{ ch.logo }}" style="max-width:100%;max-height:75px;object-fit:contain;padding:8px;" loading="lazy" onerror="this.style.display='none'">
+                {% else %}<i class="fas fa-tv" style="font-size:2rem;color:#d1d5db;"></i>{% endif %}
+                <div style="position:absolute;top:4px;left:4px;background:#dc2626;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;" class="live-badge">LIVE</div>
+            </div>
+            <div style="padding:8px 10px;">
+                <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ch.name }}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
+                    <span style="font-size:11px;color:#9ca3af;">{{ ch.country }}</span>
+                    <button onclick="addToFavorites('{{ ch.id }}','iptv',event)" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px;">⭐</button>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ── AVIS UTILISATEURS ── -->
+<section style="margin-top:16px;padding-top:32px;border-top:1px solid #e5e7eb;">
+    <div style="max-width:640px;margin:0 auto;">
+        <div style="text-align:center;margin-bottom:24px;">
+            <h2 style="font-size:1.25rem;font-weight:800;margin:0 0 8px;">💬 Votre avis nous intéresse</h2>
+            <p style="font-size:14px;color:#6b7280;margin:0;">Partagez vos suggestions ou signalez un problème</p>
+        </div>
+        <div style="background:#fff;border-radius:16px;padding:24px;border:1px solid #e5e7eb;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <style>html.dark #feedback-wrap{background:#1f2937;border-color:#374151;}</style>
+            <div id="feedback-wrap" style="background:#fff;border-radius:16px;">
+                <div id="feedback-ok" style="display:none;text-align:center;padding:32px 0;">
+                    <div style="font-size:3rem;margin-bottom:12px;">🎉</div>
+                    <h3 style="font-size:1.1rem;font-weight:700;color:#16a34a;margin:0 0 8px;">Merci pour votre avis !</h3>
+                    <p style="font-size:13px;color:#6b7280;margin:0 0 16px;">Nous avons bien reçu votre message.</p>
+                    <button onclick="document.getElementById('feedback-ok').style.display='none';document.getElementById('feedback-form').style.display='block';" style="background:none;border:none;cursor:pointer;color:#dc2626;font-size:13px;font-weight:600;">Envoyer un autre avis</button>
+                </div>
+                <div id="feedback-form">
+                    <!-- Étoiles -->
+                    <div style="margin-bottom:16px;">
+                        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Note globale</div>
+                        <div style="display:flex;gap:6px;">
+                            {% for i in range(1,6) %}
+                            <button type="button" onclick="setRating({{ i }})" class="star-btn" data-star="{{ i }}"
+                                style="background:none;border:none;cursor:pointer;font-size:1.8rem;color:#d1d5db;padding:2px;transition:color .1s;">★</button>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" id="fb-rating" value="5">
+                    </div>
+                    <!-- Message -->
+                    <div style="margin-bottom:14px;">
+                        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Message <span style="color:#dc2626;">*</span></label>
+                        <textarea id="fb-message" rows="4" maxlength="2000" placeholder="Décrivez votre expérience, proposez une amélioration..."
+                            style="width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px 14px;font-size:13px;resize:vertical;outline:none;transition:border-color .15s;background:inherit;color:inherit;"
+                            onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'"></textarea>
+                    </div>
+                    <!-- Email -->
+                    <div style="margin-bottom:16px;">
+                        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Email <span style="font-size:12px;color:#9ca3af;font-weight:400;">(optionnel — pour vous répondre)</span></label>
+                        <input type="email" id="fb-email" placeholder="votre@email.com" maxlength="200"
+                            style="width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px 14px;font-size:13px;outline:none;transition:border-color .15s;background:inherit;color:inherit;"
+                            onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'">
+                    </div>
+                    <div id="fb-error" style="display:none;background:#fee2e2;color:#dc2626;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;"></div>
+                    <button onclick="submitFeedback()" id="fb-btn"
+                        style="width:100%;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;">
+                        <i class="fas fa-paper-plane"></i> Envoyer mon avis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+</div><!-- end main flex -->
 
 <script>
-    function filterExternal(type, btn) {
-        // Mettre à jour les boutons
-        document.querySelectorAll('.filter-btn').forEach(b => {
-            b.className = 'filter-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300';
-        });
-        btn.className = 'filter-btn px-3 py-1.5 rounded-full text-sm font-medium bg-red-600 text-white';
-        
-        // Filtrer les cartes
-        document.querySelectorAll('.external-card').forEach(card => {
-            if (type === 'all' || card.dataset.type === type) {
-                card.style.display = '';
-            } else {
-                card.style.display = 'none';
-            }
-        });
+// ── Filtre types de flux ──
+function filterExt(type, btn) {
+    document.querySelectorAll('.flt-btn').forEach(function(b){
+        b.style.background='transparent'; b.style.color='inherit'; b.style.borderColor='#d1d5db';
+    });
+    btn.style.background='#dc2626'; btn.style.color='#fff'; btn.style.borderColor='#dc2626';
+    document.querySelectorAll('.ext-card').forEach(function(c){
+        c.style.display=(type==='all'||c.dataset.stype===type)?'':'none';
+    });
+}
+
+// ── Filtre continents ──
+function filterCont(cont, btn) {
+    document.querySelectorAll('.cont-btn').forEach(function(b){
+        b.style.background='transparent'; b.style.color='inherit'; b.style.borderColor='#d1d5db';
+    });
+    btn.style.background='#dc2626'; btn.style.color='#fff'; btn.style.borderColor='#dc2626';
+    document.querySelectorAll('.country-card').forEach(function(c){
+        c.style.display=(cont==='all'||c.dataset.cont===cont)?'':'none';
+    });
+}
+
+// ── Fix drapeaux pays : précharge les images pour détecter les erreurs ──
+(function fixCountryFlags(){
+    document.querySelectorAll('.country-card img').forEach(function(img){
+        // Si déjà en erreur (chargé avant DOMContentLoaded)
+        if (img.complete && img.naturalWidth === 0) {
+            img.style.display = 'none';
+        }
+        img.addEventListener('error', function(){ img.style.display='none'; });
+    });
+})();
+
+// ── Étoiles feedback ──
+var _rating = 5;
+function setRating(n) {
+    _rating = n;
+    document.getElementById('fb-rating').value = n;
+    document.querySelectorAll('.star-btn').forEach(function(b){
+        b.style.color = parseInt(b.dataset.star) <= n ? '#f59e0b' : '#d1d5db';
+    });
+}
+document.addEventListener('DOMContentLoaded', function(){ setRating(5); });
+
+// ── Envoi feedback ──
+async function submitFeedback() {
+    var msg = document.getElementById('fb-message').value.trim();
+    var email = document.getElementById('fb-email').value.trim();
+    var errDiv = document.getElementById('fb-error');
+    errDiv.style.display='none';
+    if (msg.length < 10) {
+        errDiv.textContent='Le message doit faire au moins 10 caractères.';
+        errDiv.style.display='block'; return;
     }
+    var btn = document.getElementById('fb-btn');
+    btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Envoi...';
+    var fd = new FormData();
+    fd.append('message', msg);
+    fd.append('rating', _rating);
+    if (email) fd.append('email', email);
+    try {
+        var r = await fetch('/api/feedback/submit', {method:'POST',body:fd,credentials:'include'});
+        var d = await r.json();
+        if (d.success) {
+            document.getElementById('feedback-form').style.display='none';
+            document.getElementById('feedback-ok').style.display='block';
+        } else {
+            errDiv.textContent=d.error||'Une erreur est survenue.';
+            errDiv.style.display='block';
+        }
+    } catch(e) {
+        errDiv.textContent='Erreur réseau. Vérifiez votre connexion.';
+        errDiv.style.display='block';
+    }
+    btn.disabled=false;
+    btn.innerHTML='<i class="fas fa-paper-plane"></i> Envoyer mon avis';
+}
+
 </script>
+
+
 {% endblock %}

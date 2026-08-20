@@ -1,80 +1,225 @@
 {% extends "base.html" %}
-
 {% block title %}Go Live - {{ app_name }}{% endblock %}
-
 {% block content %}
-<div class="max-w-2xl mx-auto">
-    <div class="text-center mb-8">
-        <div class="w-20 h-20 bg-gradient-to-br from-red-500 to-red-700 rounded-full flex items-center justify-center mx-auto mb-4 shadow-xl">
-            <i class="fas fa-video text-white text-3xl"></i>
+<div style="max-width:860px;margin:0 auto;">
+
+    <!-- Header -->
+    <div style="text-align:center;margin-bottom:32px;">
+        <div style="width:72px;height:72px;background:linear-gradient(135deg,#dc2626,#f97316);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+            <i class="fas fa-video" style="color:#fff;font-size:1.8rem;"></i>
         </div>
-        <h1 class="text-3xl font-bold">Démarrer votre live</h1>
-        <p class="text-gray-500 dark:text-gray-400 mt-2">Partagez votre stream avec la communauté en quelques secondes</p>
+        <h1 style="font-size:1.8rem;font-weight:900;margin:0 0 8px;">Démarrer votre live</h1>
+        <p style="color:#6b7280;margin:0;font-size:14px;">Diffusez depuis votre caméra, votre écran ou un flux externe</p>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-100 dark:border-gray-700">
-        <!-- Formulaire de création -->
-        <div id="stream-form-container">
-            <div class="space-y-5">
+    <!-- ÉTAPE 1 : FORMULAIRE -->
+    <div id="step-form">
+        <div style="background:#fff;border-radius:20px;padding:32px;border:1px solid #e5e7eb;box-shadow:0 2px 16px rgba(0,0,0,.06);">
+            <style>html.dark #step-form > div, html.dark #step-camera > div, html.dark #step-live > div, html.dark #step-ended > div { background:#1f2937 !important; border-color:#374151 !important; }</style>
+            <h2 style="font-size:15px;font-weight:800;margin:0 0 20px;display:flex;align-items:center;gap:10px;">
+                <span style="width:28px;height:28px;background:#fee2e2;color:#dc2626;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;">1</span>
+                Informations du live
+            </h2>
+            <div style="display:flex;flex-direction:column;gap:16px;">
                 <div>
-                    <label class="block text-sm font-semibold mb-2">
-                        Titre du live <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" id="title" required maxlength="100"
-                           class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition"
-                           placeholder="Ex: Soirée gaming, Discussion politique, Concert live...">
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">Titre <span style="color:#dc2626;">*</span></label>
+                    <input type="text" id="gl-title" maxlength="100" placeholder="Ex: Soirée gaming, Débat, Concert..."
+                        style="width:100%;border:1px solid #d1d5db;border-radius:10px;padding:11px 16px;font-size:14px;outline:none;background:inherit;color:inherit;transition:border .15s;"
+                        onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'">
                 </div>
-
                 <div>
-                    <label class="block text-sm font-semibold mb-2">Description</label>
-                    <textarea id="description" rows="3" maxlength="1000"
-                              class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition resize-none"
-                              placeholder="Décrivez votre live en quelques mots..."></textarea>
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">Description</label>
+                    <textarea id="gl-desc" rows="2" maxlength="1000" placeholder="Décrivez votre live..."
+                        style="width:100%;border:1px solid #d1d5db;border-radius:10px;padding:11px 16px;font-size:14px;resize:vertical;outline:none;background:inherit;color:inherit;"
+                        onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#d1d5db'"></textarea>
                 </div>
-
-                <div>
-                    <label class="block text-sm font-semibold mb-2">
-                        Catégorie <span class="text-red-500">*</span>
-                    </label>
-                    <select id="category" required
-                            class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition">
-                        <option value="">Choisissez une catégorie...</option>
-                        {% for cat in categories %}
-                        <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
-                        {% endfor %}
-                    </select>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div>
+                        <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">Catégorie <span style="color:#dc2626;">*</span></label>
+                        <select id="gl-cat"
+                            style="width:100%;border:1px solid #d1d5db;border-radius:10px;padding:11px 16px;font-size:14px;outline:none;background:inherit;color:inherit;">
+                            <option value="">Choisissez...</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">Tags <span style="font-weight:400;color:#9ca3af;">(séparés par virgule)</span></label>
+                        <input type="text" id="gl-tags" placeholder="gaming, music, fun..."
+                            style="width:100%;border:1px solid #d1d5db;border-radius:10px;padding:11px 16px;font-size:14px;outline:none;background:inherit;color:inherit;">
+                    </div>
                 </div>
-
-                <div>
-                    <label class="block text-sm font-semibold mb-2">
-                        Tags <span class="text-gray-400 font-normal">(séparés par des virgules)</span>
-                    </label>
-                    <input type="text" id="tags"
-                           class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition"
-                           placeholder="gaming, fun, live, music...">
-                </div>
-
-                <button id="submit-btn" onclick="createStream()"
-                        class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-3.5 rounded-xl font-semibold transition shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
-                    <i class="fas fa-video"></i> Commencer le live
+                <button onclick="glNextStep()"
+                    style="width:100%;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;">
+                    <i class="fas fa-arrow-right"></i> Suivant — Configurer la caméra
                 </button>
             </div>
         </div>
+    </div>
 
-        <!-- Confirmation de création -->
-        <div id="success-panel" class="hidden text-center">
-            <div class="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-5">
-                <i class="fas fa-check-circle text-green-600 text-4xl"></i>
+    <!-- ÉTAPE 2 : CAMÉRA -->
+    <div id="step-camera" style="display:none;">
+        <div style="background:#fff;border-radius:20px;padding:32px;border:1px solid #e5e7eb;box-shadow:0 2px 16px rgba(0,0,0,.06);">
+            <h2 style="font-size:15px;font-weight:800;margin:0 0 20px;display:flex;align-items:center;gap:10px;">
+                <span style="width:28px;height:28px;background:#fee2e2;color:#dc2626;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;">2</span>
+                Source vidéo
+            </h2>
+
+
+            <!-- Bandeaux permission caméra -->
+            <div id="gl-perm-banner" style="display:none;background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;color:#78350f;">
+                <p style="margin:0 0 8px;font-weight:700;">📷 Autorisation caméra requise</p>
+                <p style="margin:0 0 10px;">Votre navigateur a besoin de votre accord. Cliquez sur <strong>Autoriser</strong> dans la popup qui va apparaître.</p>
+                <button onclick="glRequestPermission()" style="background:#dc2626;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
+                    <i class="fas fa-camera"></i> Autoriser la caméra &amp; le micro
+                </button>
             </div>
-            <h3 class="text-2xl font-bold mb-2">Live créé avec succès !</h3>
-            <p class="text-gray-500 dark:text-gray-400 mb-5">Partagez ce lien pour inviter des spectateurs</p>
-            <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-xl font-mono text-sm break-all mb-4" id="stream-url-display"></div>
-            <div class="flex gap-3 justify-center flex-wrap">
-                <a id="watch-link" href="#" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl transition font-medium flex items-center gap-2">
-                    <i class="fas fa-play"></i> Regarder le live
+            <div id="gl-perm-denied" style="display:none;background:#fee2e2;border:1px solid #fecaca;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;color:#dc2626;">
+                <p style="margin:0 0 6px;font-weight:700;">🚫 Accès caméra bloqué</p>
+                <p style="margin:0;">Cliquez sur l'icône 🔒 dans la barre d'adresse → <strong>Paramètres du site</strong> → <strong>Caméra</strong> et <strong>Microphone</strong> → <strong>Autoriser</strong>, puis rechargez la page.</p>
+            </div>
+
+            <!-- Boutons source -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+                <button onclick="glStartMedia('camera')" id="btn-src-camera"
+                    style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;border-radius:14px;border:2px solid #e5e7eb;background:transparent;cursor:pointer;color:inherit;transition:all .15s;">
+                    <i class="fas fa-camera" style="font-size:1.6rem;color:#dc2626;"></i>
+                    <span style="font-size:13px;font-weight:700;">Caméra</span>
+                    <span style="font-size:11px;color:#9ca3af;">Webcam / frontal</span>
+                </button>
+                <button onclick="glStartMedia('screen')" id="btn-src-screen"
+                    style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;border-radius:14px;border:2px solid #e5e7eb;background:transparent;cursor:pointer;color:inherit;transition:all .15s;">
+                    <i class="fas fa-desktop" style="font-size:1.6rem;color:#2563eb;"></i>
+                    <span style="font-size:13px;font-weight:700;">Écran</span>
+                    <span style="font-size:11px;color:#9ca3af;">Partage écran</span>
+                </button>
+                <button onclick="glStartMedia('both')" id="btn-src-both"
+                    style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;border-radius:14px;border:2px solid #e5e7eb;background:transparent;cursor:pointer;color:inherit;transition:all .15s;">
+                    <i class="fas fa-layer-group" style="font-size:1.6rem;color:#7c3aed;"></i>
+                    <span style="font-size:13px;font-weight:700;">Cam + Micro</span>
+                    <span style="font-size:11px;color:#9ca3af;">Vidéo & audio</span>
+                </button>
+            </div>
+
+            <!-- Sélecteurs périphériques -->
+            <div id="gl-devices" style="display:none;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+                <div>
+                    <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;display:block;margin-bottom:4px;">Caméra</label>
+                    <select id="gl-cam-sel" style="width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px;font-size:13px;background:inherit;color:inherit;outline:none;"></select>
+                </div>
+                <div>
+                    <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;display:block;margin-bottom:4px;">Microphone</label>
+                    <select id="gl-mic-sel" style="width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px;font-size:13px;background:inherit;color:inherit;outline:none;"></select>
+                </div>
+            </div>
+
+            <!-- Prévisualisation -->
+            <div style="position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;margin-bottom:16px;">
+                <video id="gl-preview" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+                <div id="gl-placeholder" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.4);">
+                    <i class="fas fa-camera" style="font-size:3rem;margin-bottom:12px;"></i>
+                    <p style="font-size:13px;margin:0;">Cliquez sur une source ci-dessus</p>
+                </div>
+                <!-- VU-mètre audio -->
+                <div id="gl-vu-wrap" style="display:none;position:absolute;bottom:12px;left:12px;right:12px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;">
+                    <div id="gl-vu-bar" style="height:100%;width:0%;background:#22c55e;border-radius:2px;transition:width .07s;"></div>
+                </div>
+            </div>
+
+            <!-- Contrôles -->
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+                <button onclick="glToggleMute()" id="gl-btn-mute" style="display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1px solid #d1d5db;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+                    <i class="fas fa-microphone" id="gl-mic-icon"></i> <span id="gl-mic-label">Micro actif</span>
+                </button>
+                <button onclick="glToggleVideo()" id="gl-btn-vid" style="display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1px solid #d1d5db;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+                    <i class="fas fa-video" id="gl-vid-icon"></i> <span id="gl-vid-label">Vidéo active</span>
+                </button>
+                <button onclick="glStopPreview()" style="display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1px solid #d1d5db;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+                    <i class="fas fa-stop"></i> Arrêter preview
+                </button>
+            </div>
+
+            <!-- Message erreur -->
+            <div id="gl-error" style="display:none;background:#fee2e2;border:1px solid #fecaca;color:#dc2626;padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:16px;">
+                <i class="fas fa-exclamation-triangle"></i> <span id="gl-error-msg"></span>
+            </div>
+
+            <!-- Boutons nav -->
+            <div style="display:flex;gap:12px;">
+                <button onclick="glGoBack()" style="flex:1;border:1px solid #d1d5db;background:transparent;padding:13px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;color:inherit;">
+                    <i class="fas fa-arrow-left"></i> Retour
+                </button>
+                <button id="gl-btn-go" onclick="glGoLive()" disabled
+                    style="flex:2;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;padding:13px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;opacity:.4;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;">
+                    <i class="fas fa-circle" style="font-size:10px;animation:livePulse 1s infinite;"></i> Aller en direct
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉTAPE 3 : EN DIRECT -->
+    <div id="step-live" style="display:none;">
+        <div style="background:#fff;border-radius:20px;padding:32px;border:1px solid #e5e7eb;box-shadow:0 2px 16px rgba(0,0,0,.06);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="width:14px;height:14px;background:#dc2626;border-radius:50%;display:inline-block;" class="live-badge"></span>
+                    <h2 style="font-size:1.1rem;font-weight:900;color:#dc2626;margin:0;">VOUS ÊTES EN DIRECT</h2>
+                </div>
+                <div style="font-family:monospace;font-size:1rem;font-weight:700;color:#374151;background:#f3f4f6;padding:6px 14px;border-radius:8px;" id="gl-timer">00:00:00</div>
+            </div>
+
+            <!-- Vidéo live -->
+            <div style="background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;position:relative;margin-bottom:16px;">
+                <video id="gl-live-vid" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+                <div style="position:absolute;top:10px;left:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;" class="live-badge">🔴 EN DIRECT</div>
+                <div id="gl-viewers" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:4px 10px;border-radius:99px;">👁 0 spectateurs</div>
+            </div>
+
+            <!-- Contrôles live -->
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+                <button onclick="glToggleMuteLive()" id="gl-btn-mute-live" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid #d1d5db;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+                    <i class="fas fa-microphone" id="gl-mic-live-icon"></i> <span id="gl-mic-live-label">Micro actif</span>
+                </button>
+                <button onclick="glToggleVideoLive()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid #d1d5db;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+                    <i class="fas fa-video" id="gl-vid-live-icon"></i> <span id="gl-vid-live-label">Vidéo active</span>
+                </button>
+                <a id="gl-watch-link" href="#" target="_blank" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;background:#dbeafe;color:#1d4ed8;text-decoration:none;font-size:13px;font-weight:600;">
+                    <i class="fas fa-external-link-alt"></i> Voir ma page
                 </a>
-                <button onclick="copyStreamUrl()" class="bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 px-6 py-2.5 rounded-xl transition flex items-center gap-2">
-                    <i class="fas fa-copy"></i> Copier le lien
+                <button onclick="glCopyUrl()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid #d1d5db;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:inherit;">
+                    <i class="fas fa-copy"></i> Copier lien
+                </button>
+            </div>
+
+            <!-- URL -->
+            <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 16px;margin-bottom:16px;">
+                <div style="font-size:11px;font-weight:700;color:#9ca3af;margin-bottom:4px;">LIEN À PARTAGER</div>
+                <div id="gl-url-display" style="font-size:13px;font-family:monospace;color:#dc2626;word-break:break-all;"></div>
+            </div>
+
+            <button onclick="glEndLive()" id="gl-btn-end"
+                style="width:100%;background:#dc2626;color:#fff;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s;"
+                onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">
+                <i class="fas fa-stop-circle"></i> Terminer le live
+            </button>
+        </div>
+    </div>
+
+    <!-- ÉTAPE 4 : TERMINÉ -->
+    <div id="step-ended" style="display:none;">
+        <div style="background:#fff;border-radius:20px;padding:48px 32px;border:1px solid #e5e7eb;box-shadow:0 2px 16px rgba(0,0,0,.06);text-align:center;">
+            <div style="width:72px;height:72px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                <i class="fas fa-check-circle" style="font-size:2rem;color:#16a34a;"></i>
+            </div>
+            <h2 style="font-size:1.4rem;font-weight:900;margin:0 0 10px;">Live terminé</h2>
+            <p style="color:#6b7280;margin:0 0 24px;font-size:14px;">Merci d'avoir streamé sur {{ app_name }} !</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="/" style="background:#dc2626;color:#fff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;">
+                    <i class="fas fa-home"></i> Accueil
+                </a>
+                <button onclick="glRestart()" style="background:#f3f4f6;border:none;padding:12px 24px;border-radius:12px;cursor:pointer;font-weight:700;font-size:14px;color:inherit;">
+                    <i class="fas fa-redo"></i> Nouveau live
                 </button>
             </div>
         </div>
@@ -82,66 +227,352 @@
 </div>
 
 <script>
-    async function createStream() {
-        var title = document.getElementById('title').value.trim();
-        var category = document.getElementById('category').value;
+(function(){
+    /* ═══ État ═══ */
+    var _stream=null, _streamId=null, _liveUrl=null;
+    var _timerInt=null, _timerStart=null;
+    var _audioCtx=null, _analyser=null, _audioSrc=null, _raf=null;
+    var _audioMuted=false, _videoMuted=false;
 
-        if (!title) {
-            showNotification('Le titre est obligatoire', 'error');
+    /* ═══ Utilitaires erreur ═══ */
+    function showErr(msg){
+        var e=document.getElementById('gl-error');
+        var m=document.getElementById('gl-error-msg');
+        if(e&&m){m.textContent=msg;e.style.display='block';}
+    }
+    function hideErr(){
+        var e=document.getElementById('gl-error');
+        if(e) e.style.display='none';
+    }
+
+    /* ═══ Étape 1 → 2 ═══ */
+    window.glNextStep = function(){
+        var t=document.getElementById('gl-title').value.trim();
+        var c=document.getElementById('gl-cat').value;
+        if(!t){showNotification('Le titre est obligatoire','error');return;}
+        if(!c){showNotification('Choisissez une catégorie','error');return;}
+        document.getElementById('step-form').style.display='none';
+        document.getElementById('step-camera').style.display='block';
+        _checkPermissionOnEntry();
+    };
+
+    window.glGoBack = function(){
+        glStopPreview();
+        document.getElementById('step-camera').style.display='none';
+        document.getElementById('step-form').style.display='block';
+    };
+
+    window.glRestart = function(){
+        glStopPreview();
+        _stream=null;_streamId=null;_liveUrl=null;_audioMuted=false;_videoMuted=false;
+        document.getElementById('step-ended').style.display='none';
+        document.getElementById('step-form').style.display='block';
+        _setGoBtn(false);
+    };
+
+    /* ═══ Vérification permission au chargement étape 2 ═══ */
+    async function _checkPermissionOnEntry(){
+        document.getElementById('gl-perm-banner').style.display='none';
+        document.getElementById('gl-perm-denied').style.display='none';
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+            document.getElementById('gl-perm-banner').style.display='block';
             return;
         }
-        if (!category) {
-            showNotification('Choisissez une catégorie', 'error');
-            return;
+        if(navigator.permissions){
+            try{
+                var cp=await navigator.permissions.query({name:'camera'});
+                var mp=await navigator.permissions.query({name:'microphone'});
+                if(cp.state==='denied'||mp.state==='denied'){
+                    document.getElementById('gl-perm-denied').style.display='block';
+                    return;
+                }
+                if(cp.state==='granted'&&mp.state==='granted'){
+                    _populateDevices(); return;
+                }
+            }catch(e){}
         }
-
-        var btn = document.getElementById('submit-btn');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Création en cours...';
-
-        var formData = new FormData();
-        formData.append('title', title);
-        formData.append('category', category);
-        formData.append('description', document.getElementById('description').value);
-        formData.append('tags', document.getElementById('tags').value);
-
-        try {
-            var response = await fetch('/api/streams/create', {
-                method: 'POST',
-                body: formData
-            });
-            var data = await response.json();
-
-            if (data.success) {
-                // Démarrer le stream
-                await fetch(`/api/streams/${data.stream_id}/start`, { method: 'POST' });
-
-                var streamUrl = `${location.origin}/watch/user/${data.stream_id}`;
-                document.getElementById('stream-url-display').textContent = streamUrl;
-                document.getElementById('watch-link').href = `/watch/user/${data.stream_id}`;
-
-                document.getElementById('stream-form-container').classList.add('hidden');
-                document.getElementById('success-panel').classList.remove('hidden');
-
-                window._streamUrl = streamUrl;
+        // Essai silencieux
+        try{
+            var test=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+            test.getTracks().forEach(function(t){t.stop();});
+            _populateDevices();
+        }catch(err){
+            if(err.name==='NotAllowedError'||err.name==='PermissionDeniedError'){
+                document.getElementById('gl-perm-denied').style.display='block';
             } else {
-                showNotification(data.error || 'Erreur lors de la création', 'error');
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-video mr-2"></i> Commencer le live';
+                document.getElementById('gl-perm-banner').style.display='block';
             }
-        } catch (error) {
-            showNotification('Erreur réseau', 'error');
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-video mr-2"></i> Commencer le live';
         }
     }
 
-    function copyStreamUrl() {
-        if (window._streamUrl) {
-            navigator.clipboard.writeText(window._streamUrl).then(function() {
-                showNotification('Lien copié !', 'success');
-            });
+    /* ═══ Bouton "Autoriser" ═══ */
+    window.glRequestPermission = async function(){
+        document.getElementById('gl-perm-banner').style.display='none';
+        document.getElementById('gl-perm-denied').style.display='none';
+        try{
+            var test=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+            test.getTracks().forEach(function(t){t.stop();});
+            showNotification('✅ Accès caméra autorisé !','success');
+            _populateDevices();
+        }catch(err){
+            if(err.name==='NotAllowedError'||err.name==='PermissionDeniedError'){
+                document.getElementById('gl-perm-denied').style.display='block';
+            } else {
+                showErr('Erreur: '+err.message);
+            }
         }
+    };
+
+    /* ═══ Périphériques ═══ */
+    async function _populateDevices(){
+        try{
+            var devs=await navigator.mediaDevices.enumerateDevices();
+            var cs=document.getElementById('gl-cam-sel');
+            var ms=document.getElementById('gl-mic-sel');
+            cs.innerHTML=''; ms.innerHTML='';
+            var vi=1,ai=1;
+            devs.forEach(function(d){
+                var o=document.createElement('option');
+                o.value=d.deviceId;
+                if(d.kind==='videoinput'){o.textContent=d.label||('Caméra '+vi++);cs.appendChild(o);}
+                else if(d.kind==='audioinput'){o.textContent=d.label||('Micro '+ai++);ms.appendChild(o);}
+            });
+            var gd=document.getElementById('gl-devices');
+            if(gd){gd.style.display='grid';}
+        }catch(e){}
     }
+
+    /* ═══ Démarrer media ═══ */
+    window.glStartMedia = async function(type){
+        glStopPreview();
+        hideErr();
+
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+            showErr('Votre navigateur ne supporte pas getUserMedia. Utilisez Chrome, Firefox ou Safari récents.');
+            return;
+        }
+
+        try{
+            if(type==='camera'){
+                var camId=document.getElementById('gl-cam-sel').value;
+                var micId=document.getElementById('gl-mic-sel').value;
+                _stream=await navigator.mediaDevices.getUserMedia({
+                    video: camId ? {deviceId:{exact:camId},width:{ideal:1280},height:{ideal:720}} : {width:{ideal:1280},height:{ideal:720}},
+                    audio: micId ? {deviceId:{exact:micId}} : true
+                });
+            } else if(type==='screen'){
+                _stream=await navigator.mediaDevices.getDisplayMedia({video:{cursor:'always'},audio:true});
+                if(!_stream.getAudioTracks().length){
+                    try{var a=await navigator.mediaDevices.getUserMedia({audio:true});a.getAudioTracks().forEach(function(t){_stream.addTrack(t);});}catch(e){}
+                }
+            } else {
+                _stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:true});
+            }
+
+            var pv=document.getElementById('gl-preview');
+            pv.srcObject=_stream;
+            pv.play().catch(function(){});
+            document.getElementById('gl-placeholder').style.display='none';
+            _setGoBtn(true);
+
+            /* Surligner bouton actif */
+            ['camera','screen','both'].forEach(function(k){
+                var b=document.getElementById('btn-src-'+k);
+                if(!b) return;
+                if(k===type){b.style.borderColor='#dc2626';b.style.background='#fee2e2';}
+                else{b.style.borderColor='#e5e7eb';b.style.background='transparent';}
+            });
+
+            _startVU(_stream);
+            showNotification('✅ Caméra/source activée','success');
+        } catch(err){
+            var msgs={
+                NotAllowedError:'Accès caméra refusé. Autorisez-la dans les paramètres du navigateur (icône 🔒 dans la barre d\'adresse).',
+                PermissionDeniedError:'Accès caméra refusé.',
+                NotFoundError:'Aucune caméra ou microphone détecté sur cet appareil.',
+                DevicesNotFoundError:'Aucun périphérique trouvé.',
+                NotReadableError:'La caméra est déjà utilisée par une autre application.',
+                TrackStartError:'La caméra est déjà utilisée.',
+                OverconstrainedError:'Paramètres caméra non supportés.',
+                TypeError:'Paramètres invalides.'
+            };
+            if(err.name==='NotAllowedError'||err.name==='PermissionDeniedError'){
+                document.getElementById('gl-perm-denied').style.display='block';
+            } else {
+                showErr(msgs[err.name]||('Erreur: '+err.message));
+            }
+        }
+    };
+
+    window.glStopPreview = function(){
+        if(_stream){_stream.getTracks().forEach(function(t){t.stop();});_stream=null;}
+        var pv=document.getElementById('gl-preview');
+        if(pv){pv.srcObject=null;}
+        document.getElementById('gl-placeholder').style.display='flex';
+        document.getElementById('gl-vu-wrap').style.display='none';
+        _setGoBtn(false);
+        _stopVU();
+        ['camera','screen','both'].forEach(function(k){
+            var b=document.getElementById('btn-src-'+k);
+            if(b){b.style.borderColor='#e5e7eb';b.style.background='transparent';}
+        });
+    };
+
+    function _setGoBtn(enabled){
+        var b=document.getElementById('gl-btn-go');
+        if(!b) return;
+        b.disabled=!enabled;
+        b.style.opacity=enabled?'1':'0.4';
+        b.style.cursor=enabled?'pointer':'not-allowed';
+    }
+
+    /* ═══ Contrôles micro/video ═══ */
+    window.glToggleMute=function(){
+        if(!_stream) return;
+        _audioMuted=!_audioMuted;
+        _stream.getAudioTracks().forEach(function(t){t.enabled=!_audioMuted;});
+        document.getElementById('gl-mic-icon').className=_audioMuted?'fas fa-microphone-slash':'fas fa-microphone';
+        document.getElementById('gl-mic-label').textContent=_audioMuted?'Micro coupé':'Micro actif';
+        if(_audioMuted) document.getElementById('gl-btn-mute').style.color='#dc2626';
+        else document.getElementById('gl-btn-mute').style.color='inherit';
+    };
+    window.glToggleVideo=function(){
+        if(!_stream) return;
+        _videoMuted=!_videoMuted;
+        _stream.getVideoTracks().forEach(function(t){t.enabled=!_videoMuted;});
+        document.getElementById('gl-vid-icon').className=_videoMuted?'fas fa-video-slash':'fas fa-video';
+        document.getElementById('gl-vid-label').textContent=_videoMuted?'Vidéo coupée':'Vidéo active';
+    };
+    window.glToggleMuteLive=function(){
+        if(!_stream) return;
+        _audioMuted=!_audioMuted;
+        _stream.getAudioTracks().forEach(function(t){t.enabled=!_audioMuted;});
+        document.getElementById('gl-mic-live-icon').className=_audioMuted?'fas fa-microphone-slash':'fas fa-microphone';
+        document.getElementById('gl-mic-live-label').textContent=_audioMuted?'Micro coupé':'Micro actif';
+    };
+    window.glToggleVideoLive=function(){
+        if(!_stream) return;
+        _videoMuted=!_videoMuted;
+        _stream.getVideoTracks().forEach(function(t){t.enabled=!_videoMuted;});
+        document.getElementById('gl-vid-live-icon').className=_videoMuted?'fas fa-video-slash':'fas fa-video';
+        document.getElementById('gl-vid-live-label').textContent=_videoMuted?'Vidéo coupée':'Vidéo active';
+    };
+
+    /* ═══ VU-mètre audio ═══ */
+    function _startVU(stream){
+        _stopVU();
+        try{
+            _audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+            _analyser=_audioCtx.createAnalyser();
+            _analyser.fftSize=256;
+            _audioSrc=_audioCtx.createMediaStreamSource(stream);
+            _audioSrc.connect(_analyser);
+            var buf=new Uint8Array(_analyser.frequencyBinCount);
+            var bar=document.getElementById('gl-vu-bar');
+            var wrap=document.getElementById('gl-vu-wrap');
+            if(wrap) wrap.style.display='block';
+            function tick(){
+                _raf=requestAnimationFrame(tick);
+                _analyser.getByteFrequencyData(buf);
+                var sum=0; for(var i=0;i<buf.length;i++) sum+=buf[i];
+                var pct=Math.min(100,(sum/buf.length/128)*100);
+                if(bar){
+                    bar.style.width=pct+'%';
+                    bar.style.background=pct>70?'#dc2626':pct>40?'#f59e0b':'#22c55e';
+                }
+            }
+            tick();
+        }catch(e){}
+    }
+    function _stopVU(){
+        if(_raf){cancelAnimationFrame(_raf);_raf=null;}
+        try{if(_audioSrc)_audioSrc.disconnect();if(_audioCtx)_audioCtx.close();}catch(e){}
+        _audioCtx=null;_analyser=null;_audioSrc=null;
+    }
+
+    /* ═══ Aller en direct ═══ */
+    window.glGoLive = async function(){
+        if(!_stream){showNotification('Activez d\'abord une source vidéo','error');return;}
+        var btn=document.getElementById('gl-btn-go');
+        btn.disabled=true;
+        btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Démarrage...';
+
+        var fd=new FormData();
+        fd.append('title',document.getElementById('gl-title').value.trim());
+        fd.append('category',document.getElementById('gl-cat').value);
+        fd.append('description',document.getElementById('gl-desc').value);
+        fd.append('tags',document.getElementById('gl-tags').value);
+        try{
+            var r=await fetch('/api/streams/create',{method:'POST',body:fd,credentials:'include'});
+            var d=await r.json();
+            if(!d.success){showNotification(d.error||'Erreur création stream','error');btn.disabled=false;btn.innerHTML='<i class="fas fa-circle" style="font-size:10px;animation:livePulse 1s infinite;"></i> Aller en direct';return;}
+
+            await fetch('/api/streams/'+d.stream_id+'/start',{method:'POST',credentials:'include'});
+            _streamId=d.stream_id;
+            _liveUrl=location.origin+'/watch/user/'+d.stream_id;
+
+            /* Transférer stream vers vidéo live */
+            var lv=document.getElementById('gl-live-vid');
+            lv.srcObject=_stream;
+            lv.play().catch(function(){});
+
+            document.getElementById('gl-url-display').textContent=_liveUrl;
+            document.getElementById('gl-watch-link').href=_liveUrl;
+
+            document.getElementById('step-camera').style.display='none';
+            document.getElementById('step-live').style.display='block';
+
+            /* Timer */
+            _timerStart=Date.now();
+            _timerInt=setInterval(function(){
+                var e=Math.floor((Date.now()-_timerStart)/1000);
+                var h=Math.floor(e/3600),m=Math.floor((e%3600)/60),s=e%60;
+                var el=document.getElementById('gl-timer');
+                if(el) el.textContent=('0'+h).slice(-2)+':'+('0'+m).slice(-2)+':'+('0'+s).slice(-2);
+            },1000);
+
+            showNotification('🔴 Vous êtes en direct !','success');
+        }catch(err){
+            showNotification('Erreur réseau: '+err.message,'error');
+            btn.disabled=false;
+            btn.innerHTML='<i class="fas fa-circle" style="font-size:10px;animation:livePulse 1s infinite;"></i> Aller en direct';
+        }
+    };
+
+    /* ═══ Terminer live ═══ */
+    window.glEndLive = async function(){
+        if(!confirm('Terminer votre live ?')) return;
+        clearInterval(_timerInt);
+        glStopPreview();
+        if(_streamId){
+            try{await fetch('/api/streams/'+_streamId+'/stop',{method:'POST',credentials:'include'});}catch(e){}
+        }
+        document.getElementById('step-live').style.display='none';
+        document.getElementById('step-ended').style.display='block';
+    };
+
+    /* ═══ Copier URL ═══ */
+    window.glCopyUrl = function(){
+        if(!_liveUrl) return;
+        if(navigator.clipboard){
+            navigator.clipboard.writeText(_liveUrl).then(function(){showNotification('Lien copié !','success');}).catch(function(){_copyFallback();});
+        } else {_copyFallback();}
+    };
+    function _copyFallback(){
+        var t=document.createElement('textarea');
+        t.value=_liveUrl;
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand('copy');
+        document.body.removeChild(t);
+        showNotification('Lien copié !','success');
+    }
+
+    /* ═══ Avant de quitter ═══ */
+    window.addEventListener('beforeunload',function(e){
+        if(_streamId){e.preventDefault();e.returnValue='Votre live est en cours. Quitter ?';}
+        glStopPreview();
+    });
+})();
 </script>
 {% endblock %}

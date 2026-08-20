@@ -1,176 +1,392 @@
 {% extends "base.html" %}
-{% block title %}Programmes TV — EPG - {{ app_name }}{% endblock %}
-
+{% block title %}Événements & Programmes - {{ app_name }}{% endblock %}
 {% block content %}
-<div class="space-y-6">
+<div style="max-width:1200px;margin:0 auto;">
+
     <!-- Header -->
-    <div class="bg-gradient-to-r from-red-700 via-red-600 to-orange-500 text-white rounded-2xl p-6">
-        <h1 class="text-3xl font-bold flex items-center gap-3">📅 Programmes à venir</h1>
-        <p class="text-red-100 mt-1 text-sm">
-            <span class="font-bold text-white">{{ total_events }}</span> événements de <span class="font-bold text-white">{{ countries|length }}</span> pays — tous les programmes disponibles
-        </p>
-    </div>
-
-    <!-- Filtres -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow border border-gray-100 dark:border-gray-700">
-        <div class="flex flex-wrap gap-2 items-center">
-            <span class="text-sm font-semibold text-gray-500 mr-2">Catégorie :</span>
-            <a href="/events{% if current_country %}?country={{ current_country }}{% endif %}"
-               class="px-3 py-1.5 rounded-xl text-sm font-medium transition {% if not current_category %}bg-red-600 text-white{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
-                Toutes
-            </a>
-            {% for cat_id, cat_icon, cat_label in [('sport','⚽','Sport'),('cinema','🎬','Cinéma'),('news','📰','News'),('kids','🧒','Kids'),('documentary','🎥','Docs'),('music','🎵','Musique'),('other','📺','Autres')] %}
-            <a href="/events?category={{ cat_id }}{% if current_country %}&country={{ current_country }}{% endif %}"
-               class="px-3 py-1.5 rounded-xl text-sm font-medium transition {% if current_category == cat_id %}bg-red-600 text-white{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
-                {{ cat_icon }} {{ cat_label }}
-            </a>
-            {% endfor %}
-        </div>
-        {% if countries %}
-        <div class="flex flex-wrap gap-2 items-center mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-            <span class="text-sm font-semibold text-gray-500 mr-2">Pays :</span>
-            <a href="/events{% if current_category %}?category={{ current_category }}{% endif %}"
-               class="px-3 py-1.5 rounded-xl text-sm font-medium transition {% if not current_country %}bg-red-600 text-white{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
-                Tous
-            </a>
-            {% for c in countries %}
-            <a href="/events?country={{ c }}{% if current_category %}&category={{ current_category }}{% endif %}"
-               class="px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-1 transition {% if current_country == c %}bg-red-600 text-white{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
-                <img src="https://flagcdn.com/w20/{{ c|lower }}.png" class="w-4 h-3 object-cover rounded-sm" onerror="this.style.display='none'">
-                {{ c }}
-            </a>
-            {% endfor %}
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- Événements groupés par catégorie -->
-    {% set cat_meta = {'sport': ('⚽','Sport','from-blue-600 to-blue-700'), 'cinema': ('🎬','Cinéma','from-purple-600 to-purple-700'), 'news': ('📰','News','from-gray-600 to-gray-700'), 'kids': ('🧒','Kids','from-pink-500 to-pink-600'), 'documentary': ('🎥','Documentaires','from-green-600 to-green-700'), 'music': ('🎵','Musique','from-yellow-500 to-orange-500'), 'other': ('📺','Autres','from-red-600 to-red-700')} %}
-
-    {% if events %}
-    {% for cat_id in ['sport','cinema','news','kids','documentary','music','other'] %}
-    {% if events_by_cat.get(cat_id) %}
-    {% set meta = cat_meta.get(cat_id, ('📺', cat_id, 'from-red-600 to-red-700')) %}
-    <div class="space-y-3">
-        <div class="flex items-center gap-3">
-            <div class="bg-gradient-to-r {{ meta[2] }} text-white px-4 py-1.5 rounded-xl font-bold text-sm flex items-center gap-2">
-                {{ meta[0] }} {{ meta[1]|upper }}
+    <div style="background:linear-gradient(135deg,#1e1b4b,#312e81,#4338ca);border-radius:20px;padding:40px 32px;color:#fff;margin-bottom:32px;position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;opacity:.06;font-size:12rem;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;pointer-events:none;">📅</div>
+        <div style="position:relative;">
+            <h1 style="font-size:2rem;font-weight:900;margin:0 0 10px;">📅 Événements & Programmes</h1>
+            <p style="font-size:14px;color:rgba(255,255,255,.8);margin:0 0 20px;">Tous les programmes TV, événements sportifs et annonces officielles</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                {% for cat in ['sport','cinema','news','kids','documentary','music','other'] %}
+                <button onclick="evFilter('{{ cat }}',this)"
+                    class="ev-filter-btn"
+                    style="padding:7px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;">
+                    {{ {'sport':'⚽ Sport','cinema':'🎬 Cinéma','news':'📰 News','kids':'🧒 Enfants','documentary':'🎥 Docs','music':'🎵 Musique','other':'📺 Autres'}[cat] }}
+                </button>
+                {% endfor %}
+                <button onclick="evFilter('all',this)"
+                    class="ev-filter-btn active-ev"
+                    style="padding:7px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
+                    🌐 Tout
+                </button>
             </div>
-            <div class="h-px flex-1 bg-gray-200 dark:bg-gray-700"></div>
         </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {% for ev in events_by_cat[cat_id] %}
-            <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden hover:shadow-md transition group event-card"
-                 data-endtime="{{ ev.end_time.strftime('%Y-%m-%dT%H:%M:%S') }}"
-                 id="evcard-{{ ev.id }}">
-                <div class="bg-gradient-to-r {{ meta[2] }} h-1"></div>
-                <div class="p-4">
-                    <div class="flex items-start gap-3">
-                        <div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                            {% if ev.channel_logo %}
-                            <img src="{{ ev.channel_logo }}" class="w-full h-full object-contain p-1" loading="lazy" onerror="this.style.display='none'">
-                            {% else %}
-                            <span class="text-2xl">{{ meta[0] }}</span>
-                            {% endif %}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-bold text-sm leading-tight truncate group-hover:text-red-600 transition">{{ ev.title }}</h3>
-                            <div class="text-xs text-gray-500 mt-0.5 flex items-center gap-1">
-                                {% if ev.country %}
-                                <img src="https://flagcdn.com/w20/{{ ev.country|lower }}.png" class="w-4 h-3 object-cover rounded-sm" onerror="this.style.display='none'">
-                                {% endif %}
-                                {{ ev.channel_name or 'Chaîne inconnue' }}
-                            </div>
-                        </div>
-                    </div>
-                    {% if ev.description %}
-                    <p class="text-xs text-gray-400 mt-2 line-clamp-2">{{ ev.description }}</p>
-                    {% endif %}
-                    <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-1 text-xs font-bold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg">
-                            🕐 {{ ev.start_time.strftime('%H:%M') }} → {{ ev.end_time.strftime('%H:%M') }}
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <a href="/search?q={{ ev.channel_name|urlencode }}" class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg transition font-medium" title="Rechercher {{ ev.channel_name }} dans le catalogue">
-                                ▶ Regarder
-                            </a>
-                            <button onclick="remindEvent('{{ ev.id }}', '{{ ev.title|e }}', '{{ ev.start_time.strftime('%H:%M') }}')"
-                                id="remind-{{ ev.id }}"
-                                class="text-xs {% if ev.id in reminders %}bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-blue-100{% endif %} px-3 py-1 rounded-lg transition font-medium">
-                                {% if ev.id in reminders %}🔔 Activé{% else %}🔔 Rappel{% endif %}
-                            </button>
-                        </div>
-                    </div>
+    </div>
+
+    <!-- Annonces officielles -->
+    {% if announcements %}
+    <section style="margin-bottom:32px;" id="ev-announcements">
+        <h2 style="font-size:1.1rem;font-weight:800;margin:0 0 16px;display:flex;align-items:center;gap:8px;">
+            <span style="width:28px;height:28px;background:#fef9c3;border-radius:8px;display:flex;align-items:center;justify-content:center;">📢</span>
+            Annonces officielles
+        </h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            {% for ann in announcements %}
+            {% set type_styles = {
+                'info': ('💬', '#dbeafe', '#1d4ed8', '#bfdbfe'),
+                'warning': ('⚠️', '#fef9c3', '#92400e', '#fde68a'),
+                'update': ('🔄', '#dcfce7', '#15803d', '#bbf7d0'),
+                'feature': ('🚀', '#f5f3ff', '#7c3aed', '#ddd6fe')
+            } %}
+            {% set ts = type_styles.get(ann.type, ('📢','#f3f4f6','#374151','#e5e7eb')) %}
+            <div style="display:flex;gap:14px;padding:16px;border-radius:14px;background:{{ ts[1] }};border:1px solid {{ ts[3] }};">
+                <div style="font-size:1.4rem;flex-shrink:0;margin-top:2px;">{{ ts[0] }}</div>
+                <div style="flex:1;">
+                    <div style="font-size:14px;font-weight:800;color:{{ ts[2] }};margin-bottom:4px;">{{ ann.title }}</div>
+                    <div style="font-size:13px;color:{{ ts[2] }};opacity:.85;line-height:1.6;">{{ ann.message }}</div>
+                    <div style="font-size:11px;color:{{ ts[2] }};opacity:.6;margin-top:6px;">{{ ann.created_at.strftime('%d/%m/%Y à %H:%M') }}</div>
                 </div>
             </div>
             {% endfor %}
         </div>
-    </div>
+    </section>
+    {% endif %}
+
+    <!-- Grille d'événements par catégorie -->
+    {% set cats = [
+        ('sport','⚽','Sports',events.get('sport',[])),
+        ('cinema','🎬','Cinéma & Films',events.get('cinema',[])),
+        ('news','📰','Actualités',events.get('news',[])),
+        ('kids','🧒','Enfants & Famille',events.get('kids',[])),
+        ('documentary','🎥','Documentaires',events.get('documentary',[])),
+        ('music','🎵','Musique & Concerts',events.get('music',[])),
+        ('other','📺','Divers',events.get('other',[]))
+    ] %}
+
+    {% for cat_id, icon, cat_name, cat_events in cats %}
+    {% if cat_events %}
+    <section class="ev-section" data-cat="{{ cat_id }}" style="margin-bottom:32px;">
+        <h2 style="font-size:1.1rem;font-weight:800;margin:0 0 16px;display:flex;align-items:center;gap:8px;">
+            <span style="width:28px;height:28px;background:#f3f4f6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;">{{ icon }}</span>
+            {{ cat_name }}
+            <span style="font-size:13px;font-weight:500;color:#9ca3af;">({{ cat_events|length }})</span>
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;">
+            {% for ev in cat_events %}
+            <div class="ev-card" data-cat="{{ cat_id }}"
+                 style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;transition:all .2s;cursor:pointer;"
+                 onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)'"
+                 onmouseout="this.style.transform='';this.style.boxShadow=''">
+                <style>html.dark .ev-card{background:#1f2937;border-color:#374151;}</style>
+                <!-- Color band -->
+                <div style="height:4px;background:{% if cat_id=='sport' %}linear-gradient(to right,#16a34a,#22c55e){% elif cat_id=='cinema' %}linear-gradient(to right,#7c3aed,#a855f7){% elif cat_id=='news' %}linear-gradient(to right,#2563eb,#3b82f6){% elif cat_id=='kids' %}linear-gradient(to right,#f59e0b,#fbbf24){% elif cat_id=='documentary' %}linear-gradient(to right,#0891b2,#06b6d4){% elif cat_id=='music' %}linear-gradient(to right,#dc2626,#f97316){% else %}linear-gradient(to right,#6b7280,#9ca3af){% endif %};"></div>
+                <div style="padding:14px;">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                        <h3 style="font-size:14px;font-weight:800;margin:0;line-height:1.3;flex:1;">{{ ev.title }}</h3>
+                        <span style="font-size:1.1rem;flex-shrink:0;">{{ icon }}</span>
+                    </div>
+                    {% if ev.description %}
+                    <p style="font-size:12px;color:#6b7280;margin:0 0 8px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">{{ ev.description }}</p>
+                    {% endif %}
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid #f3f4f6;">
+                        <div style="display:flex;flex-direction:column;gap:2px;">
+                            {% if ev.channel_name %}<div style="font-size:11px;color:#9ca3af;font-weight:600;">📺 {{ ev.channel_name }}</div>{% endif %}
+                            {% if ev.country %}<div style="display:flex;align-items:center;gap:4px;font-size:11px;color:#9ca3af;">
+                                {% if ev.country_code %}<img src="https://flagcdn.com/w20/{{ ev.country_code|lower }}.png" style="width:14px;height:10px;object-fit:cover;border-radius:2px;" onerror="this.style.display='none'">{% endif %}
+                                {{ ev.country }}
+                            </div>{% endif %}
+                        </div>
+                        {% if ev.start_time %}
+                        <div style="text-align:right;">
+                            <div style="font-size:12px;font-weight:800;color:#dc2626;">{{ ev.start_time.strftime('%H:%M') }}</div>
+                            <div style="font-size:10px;color:#9ca3af;">{{ ev.start_time.strftime('%d/%m/%Y') }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if ev.stream_url %}
+                    <a href="{{ ev.stream_url }}" target="_blank"
+                       style="display:block;margin-top:10px;text-align:center;background:#dc2626;color:#fff;padding:7px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;transition:background .15s;"
+                       onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">
+                        ▶ Regarder
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
     {% endif %}
     {% endfor %}
-    {% else %}
-    <div class="bg-white dark:bg-gray-800 rounded-2xl p-12 text-center shadow border border-gray-100 dark:border-gray-700">
-        <div class="text-6xl mb-4">📅</div>
-        <h2 class="text-xl font-bold mb-2">Aucun programme prévu</h2>
-        <p class="text-gray-400 text-sm">Aucun événement correspondant à vos filtres n'est prévu pour aujourd'hui.</p>
-        <a href="/events" class="mt-4 inline-block bg-red-600 text-white px-6 py-2 rounded-xl hover:bg-red-700 transition text-sm font-medium">Voir tous les programmes</a>
+
+    <!-- Si aucun événement -->
+    {% set total_events = (events.get('sport',[])|length + events.get('cinema',[])|length + events.get('news',[])|length + events.get('kids',[])|length + events.get('documentary',[])|length + events.get('music',[])|length + events.get('other',[])|length) %}
+    {% if total_events == 0 %}
+    <div style="text-align:center;padding:64px 20px;">
+        <div style="font-size:4rem;margin-bottom:16px;">📅</div>
+        <h2 style="font-size:1.4rem;font-weight:800;margin:0 0 10px;">Aucun programme disponible</h2>
+        <p style="color:#6b7280;font-size:14px;margin:0 0 20px;">Les événements seront disponibles une fois que l'administrateur les aura chargés.</p>
+        <a href="/" style="background:#dc2626;color:#fff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;">
+            ← Retour à l'accueil
+        </a>
     </div>
     {% endif %}
 </div>
-{% endblock %}
 
-{% block scripts %}
 <script>
-    async function remindEvent(eventId, title, startTime) {
-        if ('Notification' in window && Notification.permission === 'default') {
-            await Notification.requestPermission();
-        }
-        try {
-            var r = await fetch('/api/events/' + eventId + '/remind', { method: 'POST', credentials: 'include' });
-            var d = await r.json();
-            var btn = document.getElementById('remind-' + eventId);
-            if (d.action === 'added') {
-                if (btn) { btn.textContent = '🔔 Rappel activé'; btn.classList.add('bg-blue-200','dark:bg-blue-800','text-blue-800'); btn.classList.remove('bg-gray-100','dark:bg-gray-700','text-gray-600'); }
-                showNotification('🔔 Rappel activé pour "' + title + '" à ' + startTime, 'success');
-            } else {
-                if (btn) { btn.textContent = '🔔 Me rappeler'; btn.classList.remove('bg-blue-200','dark:bg-blue-800','text-blue-800'); btn.classList.add('bg-gray-100','dark:bg-gray-700','text-gray-600'); }
-                showNotification('Rappel supprimé', 'info');
-            }
-        } catch(e) {
-            showNotification('Erreur réseau', 'error');
-        }
-    }
+function evFilter(cat, btn) {
+    // Styling boutons
+    document.querySelectorAll('.ev-filter-btn').forEach(function(b){
+        b.style.background = 'rgba(255,255,255,.1)';
+        b.style.borderColor = 'rgba(255,255,255,.3)';
+        b.classList.remove('active-ev');
+    });
+    btn.style.background = 'rgba(255,255,255,.25)';
+    btn.style.borderColor = 'rgba(255,255,255,.6)';
+    btn.classList.add('active-ev');
 
-    // ── Suppression automatique des événements passés (côté client) ──────
-    // Vérifie toutes les 60 secondes et retire les cartes dont end_time est dépassé
-    function removeExpiredEvents() {
-        var now = new Date();
-        var removed = 0;
-        document.querySelectorAll('.event-card').forEach(function(card) {
-            var et = card.getAttribute('data-endtime');
-            if (!et) return;
-            // data-endtime est en UTC (serveur), on compare en UTC
-            var endUtc = new Date(et + 'Z');
-            var cutoff = new Date(endUtc.getTime() + 10 * 60 * 1000); // +10 min
-            if (now > cutoff) {
-                card.style.transition = 'opacity 0.5s';
-                card.style.opacity = '0';
-                setTimeout(function() { card.remove(); }, 500);
-                removed++;
+    // Filtrer sections
+    document.querySelectorAll('.ev-section').forEach(function(s){
+        s.style.display = (cat==='all' || s.dataset.cat===cat) ? '' : 'none';
+    });
+}
+</script>
+
+
+<!-- ── COUNTDOWN SECTION ── -->
+{% if events.get('sport') or events.get('cinema') %}
+<section style="margin-top:16px;">
+    <h2 style="font-size:1.1rem;font-weight:800;margin:0 0 16px;display:flex;align-items:center;gap:8px;">
+        <span style="width:28px;height:28px;background:#fee2e2;border-radius:8px;display:flex;align-items:center;justify-content:center;">⏰</span>
+        Prochainement — Dans moins d'une heure
+    </h2>
+    <div id="upcoming-soon" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;">
+        <!-- Chargé dynamiquement via JS -->
+    </div>
+    <div id="upcoming-empty" style="display:none;text-align:center;padding:24px;color:#9ca3af;font-size:13px;">
+        Aucun événement prévu dans la prochaine heure.
+    </div>
+</section>
+{% endif %}
+
+<!-- ── CALENDRIER SEMAINE ── -->
+<section style="margin-top:16px;padding-top:32px;border-top:1px solid #e5e7eb;">
+    <h2 style="font-size:1.1rem;font-weight:800;margin:0 0 16px;display:flex;align-items:center;gap:8px;">
+        <span style="width:28px;height:28px;background:#e0e7ff;border-radius:8px;display:flex;align-items:center;justify-content:center;">🗓️</span>
+        Cette semaine
+    </h2>
+    <div style="display:flex;overflow-x:auto;gap:8px;padding-bottom:8px;" class="custom-scroll" id="week-nav">
+        <!-- Généré par JS -->
+    </div>
+    <div id="week-content" style="margin-top:12px;min-height:60px;">
+        <p style="color:#9ca3af;font-size:13px;text-align:center;padding:20px;">Sélectionnez un jour</p>
+    </div>
+</section>
+
+<script>
+// ── Countdown pour les prochains événements ──────────────────────────
+function _pad(n){return String(n).padStart(2,'0');}
+
+function _countdown(target){
+    var now=new Date();
+    var diff=new Date(target)-now;
+    if(diff<=0) return 'En cours';
+    var h=Math.floor(diff/3600000);
+    var m=Math.floor((diff%3600000)/60000);
+    var s=Math.floor((diff%60000)/1000);
+    if(h>0) return _pad(h)+'h'+_pad(m)+'m';
+    return _pad(m)+'m '+_pad(s)+'s';
+}
+
+// ── Prochains événements (<1h) ────────────────────────────────────────
+async function loadUpcomingSoon(){
+    var container=document.getElementById('upcoming-soon');
+    var emptyEl=document.getElementById('upcoming-empty');
+    if(!container) return;
+
+    try{
+        var r=await fetch('/api/events/upcoming?limit=6',{credentials:'include'});
+        if(!r.ok){if(emptyEl)emptyEl.style.display='block';return;}
+        var data=await r.json();
+
+        var allEvents=[];
+        Object.keys(data).forEach(function(cat){
+            if(Array.isArray(data[cat])){
+                data[cat].forEach(function(ev){ev._cat=cat;allEvents.push(ev);});
             }
         });
-        if (removed > 0) {
-            // Recharger le compteur dans le header
-            var h = document.querySelector('[data-event-count]');
-            if (h) {
-                var total = document.querySelectorAll('.event-card').length;
-                h.textContent = total;
-            }
-        }
-    }
 
-    // Lancer immédiatement + toutes les 60s
-    removeExpiredEvents();
-    setInterval(removeExpiredEvents, 60000);
+        var now=new Date();
+        var oneHour=now.getTime()+3600000;
+        var soonEvents=allEvents.filter(function(ev){
+            if(!ev.start_time) return false;
+            var t=new Date(ev.start_time).getTime();
+            return t>=now.getTime() && t<=oneHour;
+        });
+
+        if(!soonEvents.length){
+            if(emptyEl)emptyEl.style.display='block';
+            return;
+        }
+
+        var catIcons={sport:'⚽',cinema:'🎬',news:'📰',kids:'🧒',documentary:'🎥',music:'🎵',other:'📺'};
+        var catColors={sport:'#16a34a',cinema:'#7c3aed',news:'#2563eb',kids:'#f59e0b',documentary:'#0891b2',music:'#dc2626',other:'#6b7280'};
+
+        container.innerHTML=soonEvents.map(function(ev){
+            var startT=new Date(ev.start_time);
+            var startStr=startT.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+            var cat=ev._cat||'other';
+            var col=catColors[cat]||'#6b7280';
+            var icon=catIcons[cat]||'📺';
+            return '<div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;position:relative;">'
+                +'<div style="height:3px;background:'+col+';"></div>'
+                +'<div style="padding:14px;">'
+                +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">'
+                +'<span style="font-size:1.1rem;">'+icon+'</span>'
+                +'<span id="cd-'+ev.id+'" style="font-size:11px;font-weight:800;background:#fee2e2;color:#dc2626;padding:3px 8px;border-radius:99px;">'+_countdown(ev.start_time)+'</span>'
+                +'</div>'
+                +'<div style="font-size:13px;font-weight:800;margin-bottom:4px;line-height:1.3;">'+ev.title+'</div>'
+                +(ev.channel_name?'<div style="font-size:11px;color:#9ca3af;">📺 '+ev.channel_name+'</div>':'')
+                +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">'
+                +'<span style="font-size:12px;font-weight:700;color:'+col+';">'+startStr+'</span>'
+                +(ev.stream_url?'<a href="'+ev.stream_url+'" target="_blank" style="font-size:11px;background:'+col+';color:#fff;padding:4px 10px;border-radius:8px;text-decoration:none;font-weight:700;">▶ Regarder</a>':'')
+                +'</div>'
+                +'</div>'
+                +'</div>';
+        }).join('');
+
+        // Mettre à jour les countdowns toutes les secondes
+        setInterval(function(){
+            soonEvents.forEach(function(ev){
+                var el=document.getElementById('cd-'+ev.id);
+                if(el) el.textContent=_countdown(ev.start_time);
+            });
+        },1000);
+
+    }catch(e){
+        if(emptyEl) emptyEl.style.display='block';
+    }
+}
+
+// ── Calendrier semaine ─────────────────────────────────────────────────
+var _selectedDay=null;
+
+function buildWeekNav(){
+    var nav=document.getElementById('week-nav');
+    if(!nav) return;
+
+    var days=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+    var months=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
+    var now=new Date();
+    var html='';
+
+    for(var i=0;i<7;i++){
+        var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+        var isToday=(i===0);
+        var dateStr=d.toISOString().slice(0,10);
+        var dayName=days[d.getDay()];
+        var dayNum=d.getDate();
+        var monthName=months[d.getMonth()];
+
+        html+='<button onclick="loadWeekDay(\''+dateStr+'\',this)"'
+            +' style="flex-shrink:0;padding:10px 16px;border-radius:12px;border:none;cursor:pointer;text-align:center;min-width:70px;'
+            +(isToday?'background:#dc2626;color:#fff;':'background:#f3f4f6;color:inherit;')
+            +'">'
+            +'<div style="font-size:11px;font-weight:700;'+(isToday?'color:rgba(255,255,255,.8);':'color:#9ca3af;')+'">'+dayName+'</div>'
+            +'<div style="font-size:1.2rem;font-weight:900;margin:2px 0;">'+dayNum+'</div>'
+            +'<div style="font-size:10px;'+(isToday?'color:rgba(255,255,255,.7);':'color:#9ca3af;')+'">'+monthName+'</div>'
+            +'</button>';
+    }
+    nav.innerHTML=html;
+}
+
+async function loadWeekDay(dateStr,btn){
+    // Styling boutons
+    document.querySelectorAll('#week-nav button').forEach(function(b){
+        b.style.background='#f3f4f6'; b.style.color='inherit';
+    });
+    if(btn){btn.style.background='#dc2626';btn.style.color='#fff';}
+
+    _selectedDay=dateStr;
+    var content=document.getElementById('week-content');
+    if(!content) return;
+    content.innerHTML='<p style="color:#9ca3af;font-size:13px;text-align:center;padding:20px;">⏳ Chargement...</p>';
+
+    try{
+        var r=await fetch('/api/events/upcoming?limit=50',{credentials:'include'});
+        var data=await r.json();
+        var allEvents=[];
+        Object.keys(data).forEach(function(cat){
+            if(Array.isArray(data[cat])) data[cat].forEach(function(ev){ev._cat=cat;allEvents.push(ev);});
+        });
+
+        // Filtrer par jour
+        var dayEvents=allEvents.filter(function(ev){
+            if(!ev.start_time) return false;
+            return ev.start_time.slice(0,10)===dateStr;
+        });
+
+        if(!dayEvents.length){
+            content.innerHTML='<p style="color:#9ca3af;font-size:13px;text-align:center;padding:24px;">Aucun programme pour ce jour.</p>';
+            return;
+        }
+
+        dayEvents.sort(function(a,b){return new Date(a.start_time)-new Date(b.start_time);});
+
+        var catColors={sport:'#16a34a',cinema:'#7c3aed',news:'#2563eb',kids:'#f59e0b',documentary:'#0891b2',music:'#dc2626',other:'#6b7280'};
+        var catIcons={sport:'⚽',cinema:'🎬',news:'📰',kids:'🧒',documentary:'🎥',music:'🎵',other:'📺'};
+
+        content.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">'
+            +dayEvents.map(function(ev){
+                var cat=ev._cat||'other';
+                var col=catColors[cat]||'#6b7280';
+                var icon=catIcons[cat]||'📺';
+                var t=ev.start_time?new Date(ev.start_time).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+                return '<div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">'
+                    +'<div style="height:3px;background:'+col+';"></div>'
+                    +'<div style="padding:12px;">'
+                    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'
+                    +'<span>'+icon+'</span>'
+                    +'<span style="font-size:11px;color:#9ca3af;">'+t+'</span>'
+                    +'</div>'
+                    +'<div style="font-size:13px;font-weight:700;line-height:1.3;margin-bottom:4px;">'+ev.title+'</div>'
+                    +(ev.channel_name?'<div style="font-size:11px;color:#9ca3af;">'+ev.channel_name+'</div>':'')
+                    +(ev.country?'<div style="font-size:10px;color:#9ca3af;margin-top:4px;">🌍 '+ev.country+'</div>':'')
+                    +(ev.stream_url?'<a href="'+ev.stream_url+'" target="_blank" style="display:inline-block;margin-top:8px;font-size:11px;background:'+col+';color:#fff;padding:4px 10px;border-radius:8px;text-decoration:none;font-weight:700;">▶ Regarder</a>':'')
+                    +'</div>'
+                    +'</div>';
+            }).join('')
+            +'</div>';
+
+    }catch(e){
+        content.innerHTML='<p style="color:#dc2626;font-size:13px;text-align:center;padding:16px;">Erreur de chargement.</p>';
+    }
+}
+
+// ── Dark mode pour les cards ──────────────────────────────────────────
+function _applyDarkToEventCards(){
+    var isDark=document.documentElement.classList.contains('dark');
+    document.querySelectorAll('.ev-card').forEach(function(c){
+        c.style.background=isDark?'#1f2937':'#fff';
+        c.style.borderColor=isDark?'#374151':'#e5e7eb';
+        c.style.color=isDark?'#f9fafb':'#111827';
+    });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',function(){
+    loadUpcomingSoon();
+    buildWeekNav();
+    // Sélectionner aujourd'hui par défaut
+    var todayBtn=document.querySelector('#week-nav button');
+    if(todayBtn){
+        var today=new Date().toISOString().slice(0,10);
+        loadWeekDay(today,todayBtn);
+    }
+    _applyDarkToEventCards();
+});
 </script>
+
 {% endblock %}

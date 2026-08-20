@@ -1,47 +1,50 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - {{ app_name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:system-ui,-apple-system,sans-serif;min-height:100vh;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+        .box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:40px;width:100%;max-width:400px;backdrop-filter:blur(20px);}
+        .logo{width:64px;height:64px;background:linear-gradient(135deg,#dc2626,#f97316);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;}
+        h1{text-align:center;color:#fff;font-size:1.5rem;font-weight:900;margin-bottom:6px;}
+        .sub{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:28px;}
+        label{display:block;color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+        input{width:100%;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:12px 16px;font-size:14px;background:rgba(255,255,255,.08);color:#fff;outline:none;transition:border .15s;margin-bottom:16px;}
+        input:focus{border-color:#dc2626;}
+        input::placeholder{color:#64748b;}
+        .error{background:#450a0a;border:1px solid #dc2626;color:#fca5a5;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;}
+        button{width:100%;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;padding:13px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;}
+        button:hover{opacity:.9;}
+        .back{display:block;text-align:center;color:#64748b;font-size:13px;margin-top:16px;text-decoration:none;transition:color .15s;}
+        .back:hover{color:#94a3b8;}
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="logo"><i class="fas fa-shield-alt" style="color:#fff;font-size:1.6rem;"></i></div>
+    <h1>Administration</h1>
+    <p class="sub">{{ app_name }} — Accès restreint</p>
 
-{% block title %}Administration - {{ app_name }}{% endblock %}
+    {% if error %}
+    <div class="error"><i class="fas fa-exclamation-triangle"></i> {{ error }}</div>
+    {% endif %}
 
-{% block content %}
-<div class="min-h-[80vh] flex items-center justify-center py-12">
-    <div class="max-w-md w-full">
-        <div class="text-center mb-8">
-            <div class="w-20 h-20 bg-gradient-to-br from-gray-700 to-gray-900 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
-                <i class="fas fa-shield-alt text-white text-3xl"></i>
-            </div>
-            <h2 class="text-3xl font-bold">Administration</h2>
-            <p class="text-gray-500 dark:text-gray-400 mt-1">Espace réservé aux administrateurs</p>
+    <form method="POST" action="/admin/login">
+        <div>
+            <label for="username">Nom d'utilisateur</label>
+            <input type="text" id="username" name="username" autocomplete="username" required placeholder="Identifiant admin">
         </div>
-
-        {% if error %}
-        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 p-4 rounded-xl mb-6 flex items-center gap-2">
-            <i class="fas fa-exclamation-circle"></i> {{ error }}
+        <div>
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required placeholder="••••••••">
         </div>
-        {% endif %}
-
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-100 dark:border-gray-700">
-            <form action="/admin/login" method="POST" class="space-y-5">
-                <div>
-                    <label class="block text-sm font-semibold mb-2">Nom d'utilisateur</label>
-                    <input type="text" name="username" required autocomplete="username"
-                           class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 transition">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold mb-2">Mot de passe</label>
-                    <input type="password" name="password" required autocomplete="current-password"
-                           class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 transition">
-                </div>
-                <button type="submit" class="w-full bg-gray-900 dark:bg-gray-100 dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200 text-white py-3.5 rounded-xl font-semibold transition shadow-lg flex items-center justify-center gap-2">
-                    <i class="fas fa-lock"></i> Se connecter
-                </button>
-            </form>
-        </div>
-
-        <div class="text-center mt-5">
-            <a href="/" class="text-sm text-gray-400 hover:text-red-600 transition">
-                <i class="fas fa-arrow-left mr-1"></i> Retour à l'accueil
-            </a>
-        </div>
-    </div>
+        <button type="submit"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+    </form>
+    <a href="/" class="back">← Retour au site</a>
 </div>
-{% endblock %}
+</body>
+</html>

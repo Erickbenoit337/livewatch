@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}À propos - {{ app_name }}{% endblock %}
+{% block head %}
+<style>
+html.dark .ab-card { background:#1f2937!important; border-color:#374151!important; }
+html.dark .ab-card p { color:#9ca3af!important; }
+html.dark .ab-tech-item { background:#111827!important; }
+html.dark .ab-tech-item div:last-child { color:#6b7280!important; }
+html.dark .ab-support { background:linear-gradient(135deg,#450a0a,#422006)!important; border-color:#7f1d1d!important; }
+html.dark .ab-support p { color:#fca5a5!important; }
+html.dark .ab-support h2 { color:#f87171!important; }
+html.dark .ab-phone-box { background:#1f2937!important; border-color:#374151!important; }
+html.dark .ab-phone-box .ab-phone-label { color:#9ca3af!important; }
+</style>
+{% endblock %}
+{% block content %}
+<div style="max-width:860px;margin:0 auto;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e1b4b,#312e81);border-radius:20px;padding:48px 32px;color:#fff;margin-bottom:32px;text-align:center;">
+        <div style="width:80px;height:80px;background:linear-gradient(135deg,#dc2626,#f97316);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 8px 32px rgba(220,38,38,.4);">
+            <i class="fas fa-play" style="font-size:2rem;color:#fff;"></i>
+        </div>
+        <h1 style="font-size:2.2rem;font-weight:900;margin:0 0 12px;">{{ app_name }}</h1>
+        <p style="font-size:1rem;color:rgba(255,255,255,.75);margin:0 0 8px;">Plateforme de streaming live — version 2.0 </p>
+        <p style="font-size:13px;color:rgba(255,255,255,.5);">Propulsé par FastAPI · PostgreSQL · HLS.js · WebRTC</p>
+    </div>
+
+    <!-- Features -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:32px;">
+        {% for feat in [
+            ('📺', 'Chaînes TV mondiales', 'Des milliers de chaînes organisées par pays, région et ville — TV, radio et webcams du monde entier.'),
+            ('🔴', 'Streaming en direct', 'Diffusez depuis votre caméra ou votre écran avec WebRTC — sans logiciel supplémentaire.'),
+            ('📻', 'Radio du monde entier', 'Écoutez des centaines de stations radio de tous les continents directement dans votre navigateur.'),
+            ('📅', 'Guide des programmes', 'Consultez les horaires des émissions TV grâce aux guides électroniques de programmes (EPG).'),
+            ('⭐', 'Favoris', 'Enregistrez vos chaînes préférées et retrouvez-les rapidement.'),
+            ('🌙', 'Mode sombre', 'Interface disponible en mode clair, sombre ou automatique selon votre système.'),
+            ('💬', 'Chat en direct', 'Échangez en temps réel avec d\'autres spectateurs pendant les lives.'),
+            ('🔒', 'Confidentialité', 'Aucun compte requis. Aucune donnée personnelle collectée. Navigation anonyme.'),
+        ] %}
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px;" class="ab-card">
+            <div style="font-size:1.8rem;margin-bottom:10px;">{{ feat[0] }}</div>
+            <h3 style="font-size:14px;font-weight:800;margin:0 0 6px;">{{ feat[1] }}</h3>
+            <p style="font-size:13px;color:#6b7280;margin:0;line-height:1.6;">{{ feat[2] }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Stack technique -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px;margin-bottom:16px;" class="ab-card">
+        <h2 style="font-size:15px;font-weight:800;margin:0 0 16px;">🛠️ Stack technique</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;">
+            {% for tech in [
+                ('⚡ FastAPI', 'Framework Python async ultra-rapide'),
+                ('🐘 PostgreSQL', 'Base de données relationnelle robuste'),
+                ('🎬 HLS.js', 'Lecture de flux HLS dans le navigateur'),
+                ('📡 WebRTC', 'Streaming caméra peer-to-peer'),
+                ('⚡ WebSocket', 'Chat et stats en temps réel'),
+                ('🎨 Tailwind CSS', 'Interface moderne et réactive'),
+                ('🔧 SQLAlchemy', 'ORM Python pour PostgreSQL'),
+                ('🚀 Alembic', 'Migrations de base de données'),
+                ('📺 Video.js', 'Lecteur vidéo universel'),
+                ('🔌 yt-dlp', 'Extraction flux YouTube Live'),
+                ('🐳 Docker', 'Déploiement containerisé'),
+                ('🔐 JWT', 'Authentification sécurisée'),
+            ] %}
+            <div style="background:#f9fafb;border-radius:10px;padding:12px;" class="ab-tech-item">
+                <div style="font-size:13px;font-weight:700;margin-bottom:3px;">{{ tech[0] }}</div>
+                <div style="font-size:11px;color:#9ca3af;">{{ tech[1] }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Support -->
+    <div style="background:linear-gradient(135deg,#fee2e2,#fef9c3);border:1px solid #fecaca;border-radius:16px;padding:24px;" class="ab-support">
+        <h2 style="font-size:15px;font-weight:800;margin:0 0 10px;color:#dc2626;"> Soutenir le projet</h2>
+        <p style="font-size:13px;color:#374151;line-height:1.6;margin:0 0 16px;">
+            {{ app_name }} est un projet développé par BEN CORPORATION. Si vous appréciez la plateforme, vous pouvez soutenir son développement via Airtel Money et cryptomonnaies.
+        </p>
+        <div style="background:#fff;border:1px solid #fecaca;border-radius:12px;padding:14px 18px;display:inline-flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(220,38,38,.1);" class="ab-phone-box">
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#dc2626,#f97316);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <span style="font-size:1.3rem;">📱</span>
+            </div>
+            <div>
+                <div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;" class="ab-phone-label">Airtel Money · Congo</div>
+                <div style="font-size:17px;font-weight:900;color:#dc2626;font-family:monospace;letter-spacing:.04em;">+243 998 655 061</div>
+                <div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;" class="ab-phone-label">Cryptomonnaies</div>
+                <div style="font-size:17px;font-weight:900;color:#dc2626;font-family:monospace;letter-spacing:.04em;">0x30B46539266EC13A2D3720bf0289d927647fdB3E</div>            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
